@@ -151,6 +151,43 @@ class PersonnelAjaxDatatableView(AjaxDatatableView):
     return qs
 
 @login_required(login_url='login')
+@allowed_users(allowed_roles=['System Administrator'])
+def create_personnel(request):
+  template = 'pages/personnel/form-data-create.html'
+  form = CreatePersonnelForm()
+  profileForm = PersonnelForm()
+  
+  if request.method == 'POST':
+    form = CreatePersonnelForm(request.POST)
+    profileForm = PersonnelForm(request.POST, request.FILES)
+    if form.is_valid() and profileForm.is_valid():
+      if not is_ajax(request.META):
+        user = form.save()
+        user.username = generate_unique_username(user.first_name, user.last_name)
+        user.set_password(generate_random_password())
+        user.save()
+        
+        profile = Profile.objects.get(user=int(user.id))
+        profileForm = PersonnelForm(request.POST, request.FILES, instance=profile)
+        p = profileForm.save(commit=False)
+        p.user_id = user.id
+        p.is_active = True
+        p.role = Role.objects.get(role='Personnel')
+        p.save()
+      messages.success(request, 'Personnel details was successfully added!')
+      return redirect('personnel')
+    else:
+      messages.error(request, 'Please correct the error.')
+  context = {
+    'options': get_settings(),
+    'form' : form,
+    'profileForm' : profileForm,
+    'segment' : 'Personnel',
+    'mode' : 'Create',    
+  }
+  return render(request, template, context)
+
+@login_required(login_url='login')
 def personnel_primary(request, uuid):
   template = 'pages/personnel/primary.html'
   user = get_object_or_404(User, profile__uuid=uuid)

@@ -10,6 +10,7 @@ urlpatterns = [
   path('logout/', views.user_logout_view, name='logout'),
   path('home/', views.home, name='home'),
   path('personnel/', views.personnel_view, name="personnel"),
+  path('personnel/create/', views.create_personnel, name="create-personnel"),
   path('personnel/professional/<str:uuid>/', views.professional_view, name="personnel-professional"),
   path('personnel/all/', login_required(views.PersonnelAjaxDatatableView.as_view()), name="view-personnel"),
   path('personnel/update/<str:uuid>/', views.personnel_primary, name="update-personnel"),

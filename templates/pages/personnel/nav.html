@@ -1,0 +1,20 @@
+{%comment%}<nav class="nav nav-pills nav-fill">
+  <a class="nav-link active" aria-current="page" href="{% url 'update-personnel' profile.uuid %}">Primary Information</a>
+  <a class="nav-link" href="#">Much longer nav link</a>
+  <a class="nav-link" href="#">Link</a>
+  <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">Disabled</a>
+</nav>{%endcomment%}
+<ul class="nav nav-pills nav-fill my-3">
+  <li class="nav-item">
+    <a class="nav-link{% if active_nav == 'primary'%} active bg-primary text-white" aria-current="page{% endif %}" href="{% url 'update-personnel' profile.uuid %}">Primary Information</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link{% if active_nav == 'professional'%} active bg-primary text-white" aria-current="page{% endif %}" href="{% url 'personnel-professional' profile.uuid %}">Professional Information</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="#">Dependents' & Beneficiaries' Information</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="#">Personal Details/Characteristics</a>
+  </li>
+</ul>

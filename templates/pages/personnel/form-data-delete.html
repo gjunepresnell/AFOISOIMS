@@ -1,0 +1,16 @@
+<div class="modal-header bg-gradient-primary">
+  <h5 class="modal-title text-white">{{ modde|title }} {{ segment|title }}</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<div class="modal-body">
+  <form method="post" action="" id="form-{{form_name}}-delete">
+    {% csrf_token %}
+    <p id="delete-confirmation-message">
+      Are you sure you want to delete the item with title <strong>{{ object_name }}</strong>?
+    </p>
+  </form>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
+  <button type="submit" class="btn btn-primary" form="form-{{form_name}}-delete">{{ mode|title }}</button>
+</div>

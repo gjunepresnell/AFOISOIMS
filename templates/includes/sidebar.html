@@ -1,0 +1,72 @@
+{% load i18n static admin_material %}
+{% load active_link_tags %}
+{% load custom_filters %}
+
+<aside style="z-index: 1;" class="sidenav navbar navbar-vertical navbar-expand-xs border-radius-lg fixed-start ms-2  bg-gradient-dark my-2" id="sidenav-main">
+    <div class="sidenav-header">
+      <i class="fas fa-times p-3 cursor-pointer text-white opacity-5 position-absolute end-0 top-0 d-none d-xl-none" aria-hidden="true" id="iconSidenav"></i>
+      <a class="navbar-brand px-4 py-3 m-0" href="{% url 'home' %}">
+        <img src="{{ options.app_logo.url }}" class="navbar-brand-img" width="26" height="26" alt="main_logo">
+        <span class="ms-1 text-sm text-white">
+          {{ options.app_brand }}
+        </span>
+      </a>
+    </div>
+    <hr class="horizontal dark mt-0 mb-2">
+    <div class="collapse navbar-collapse w-auto" id="sidenav-collapse-main">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link text-white {% active_link 'home' 'active bg-gray' %}" href="{% url 'home' %}">
+            <i class="material-symbols-rounded opacity-5">dashboard</i>
+            <span class="nav-link-text ms-1">Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white {% active_link 'personnel' 'active bg-gray' %}" href="{% url 'personnel' %}">
+            <i class="material-symbols-rounded opacity-5">group</i>
+            <span class="nav-link-text ms-1">Personnel</span>
+          </a>
+        </li>
+        {% if request.user|has_role:"System Administrator" %}
+        <li class="nav-item">
+          <a data-bs-toggle="collapse" href="#nav-administration" class="nav-link text-white {% active_link 'users || ranks' 'active bg-gray show' %}" aria-controls="nav-administration" role="button" aria-expanded="false">
+            <i class="material-symbols-rounded opacity-5">admin_panel_settings</i>
+            <span class="nav-link-text ms-1">Administration</span>
+          </a>
+          <div class="collapse {% active_link 'users || ranks' 'show' %}" id="nav-administration">
+            <ul class="nav">
+              <li class="nav-item">
+                <a class="nav-link text-white {% active_link 'users' 'active bg-gray collapse' %} ms-3" href="{% url 'users' %}">
+                  <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">group</i></span>
+                  <span class="sidenav-normal ms-1">Users</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link text-white {% active_link 'ranks' 'active bg-gray collapse' %} ms-3" href="{% url 'ranks' %}">
+                  <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">military_tech</i></span>
+                  <span class="sidenav-normal ms-1">Ranks</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+          <a class="nav-link {% if 'tables' == segment %} active bg-white text-dark {% else %} text-white {% endif %}" href="{% url 'home' %}">
+            <i class="material-symbols-rounded opacity-5">table_view</i>
+            <span class="nav-link-text ms-1">Tables</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="sidenav-footer position-absolute w-100 bottom-0 ">
+      <div class="mx-3">
+        {% if request.user.is_authenticated %}
+        <a class="btn bg-gradient-primary text-white w-100 mt-4" href="{% url 'home' %}" type="button"><i class="material-symbols-rounded opacity-5">person</i> Profile</a>
+        <a class="btn btn-outline-danger w-100" href="{% url 'logout' %}" type="button"><i class="material-symbols-rounded opacity-5">login</i> Logout</a>
+        {% else %}
+        <a class="btn bg-gradient-dark w-100 mt-4" href="{% url 'login' %}" type="button"><i class="material-symbols-rounded opacity-5">login</i> Login</a>
+        {% endif %}        
+      </div>
+    </div>
+</aside>

@@ -1,0 +1,139 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block content %}
+  {% for message in messages %}
+    {% if message.tags == 'error' %}
+    <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
+    {% else %}
+    <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
+    {% endif %}
+  {% endfor %}
+  <div class="container-fluid py-2">
+    <div class="row">
+      <div class="ms-3">
+        <h3 class="mb-0 h4 font-weight-bolder">{{ segment|title }} <small class="font-weight-normal h5 ms-1">Update</small></h3>
+      </div>
+    </div>
+    {% include "pages/personnel/nav.html" %}    
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <form method="post" action="" id="form-data" enctype="multipart/form-data">
+              {% csrf_token %}
+              {{ userForm.media }}
+              {{ profileForm.media }}
+              <div class="row">
+                <div class="col-lg-4 col-md-6">
+                  <div class="form-group mb-1{% if profileForm.rank.errors %} invalid{% endif %}">
+                    <label for="{{ profileForm.rank.id_for_label }}" class="mb-0{% if profileForm.rank.field.required %} required{% endif %}">{{ profileForm.rank.label }}</label>
+                    {{ profileForm.rank }}
+                    {% for error in profileForm.rank.errors %}
+                    <p class="help-block">{{ error }}</p>
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                  <div class="form-group mb-1{% if userForm.first_name.errors %} invalid{% endif %}">
+                    <label for="{{ userForm.first_name.id_for_label }}" class="mb-0{% if userForm.first_name.field.required %} required{% endif %}">{{ userForm.first_name.label }}</label>
+                    {{ userForm.first_name }}
+                    {% for error in userForm.first_name.errors %}
+                    <p class="help-block">{{ error }}</p>
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                  <div class="form-group mb-1{% if profileForm.middle_name.errors %} invalid{% endif %}">
+                    <label for="{{ profileForm.middle_name.id_for_label }}" class="mb-0{% if profileForm.middle_name.field.required %} required{% endif %}">{{ profileForm.middle_name.label }}</label>
+                    {{ profileForm.middle_name }}
+                    {% for error in profileForm.middle_name.errors %}
+                    <p class="help-block">{{ error }}</p>
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                  <div class="form-group mb-1{% if userForm.last_name.errors %} invalid{% endif %}">
+                    <label for="{{ userForm.last_name.id_for_label }}" class="mb-0{% if userForm.last_name.field.required %} required{% endif %}">{{ userForm.last_name.label }}</label>
+                    {{ userForm.last_name }}
+                    {% for error in userForm.last_name.errors %}
+                    <p class="help-block">{{ error }}</p>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% for field in profileForm %}
+                {% if field.name != 'rank' and field.name != 'middle_name' %}
+                <div class="col-lg-4 col-md-6">
+                  <div class="form-group mb-1{% if field.errors %} invalid{% endif %}">
+                    <label for="{{ field.id_for_label }}" class="mb-0{% if field.field.required %} required{% endif %}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                    <p class="help-block">{{ error }}</p>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+                <div class="col-lg-4 col-md-6">
+                  <div class="form-group mb-1{% if userForm.email.errors %} invalid{% endif %}">
+                    <label for="{{ userForm.email.id_for_label }}" class="mb-0{% if userForm.email.field.required %} required{% endif %}">{{ userForm.email.label }}</label>
+                    {{ userForm.email }}
+                    {% for error in userForm.email.errors %}
+                    <p class="help-block">{{ error }}</p>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+              
+              <button type="submit" class="btn btn-primary mt-2">{{ mode|title }}</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" tabindex="-1" role="dialog" id="modal">
+      <div class="modal-dialog modal-{{modal_size}}" role="document">
+        <div class="modal-content"></div>
+      </div>
+    </div>
+    {% include "includes/footer.html" %}
+  </div>
+{% endblock content %}
+
+{% block extra_js %}  
+<script>
+  $(document).ready(function() {
+    $.each($('[name="message[]"]'), function () {
+      Toast.fire({
+        icon: $(this).data('tags'),
+        title: $(this).val(),
+      });
+    })
+
+    $('.select2').select2({
+      placeholder: "Choose from the list",
+      allowClear: true,
+    });
+
+    $(document).on('submit', '#form-data', function (e) {
+      e.preventDefault();
+      const form = this;
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'Would you like to proceed?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Proceed!',
+        cancelButtonText: 'No, cancel!',
+        reverseButtons: true
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+  
+</script>
+{% endblock extra_js %}

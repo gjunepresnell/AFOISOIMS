@@ -1,0 +1,61 @@
+{% load static %}
+<!--   Core JS Files   -->
+<script src="{% static 'assets/js/core/popper.min.js' %}"></script>
+<script src="{% static 'assets/js/core/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/js/plugins/perfect-scrollbar.min.js' %}"></script>
+<script src="{% static 'assets/js/plugins/smooth-scrollbar.min.js' %}"></script>
+<script src="{% static 'fontawesome_free/js/all.min.js' %}"></script>
+<!-- jQuery -->
+<script src="{% static 'assets/js/jquery-3.7.1.min.js' %}"></script>
+<!-- jQuery UI 1.11.4 -->
+<script src="{% static 'assets/js/plugins/jquery-ui-1.14.1/jquery-ui.min.js' %}"></script>
+<!-- Bootstrap 5 Modal -->
+<script src="{% static 'js/jquery.bootstrap.modal.forms.min.js' %}"></script>
+{% comment %}<script src="{% static 'js/bootstrap5.modal.forms.js' %}"></script>{% endcomment %}
+<!-- Ajax Datatables -->
+<script src="{% static 'assets/js/plugins/ajax_datatable/js/utils.js' %}"></script>
+<!-- DataTables -->
+<script src="{% static 'assets/js/dataTables.js' %}"></script>
+<script src="{% static 'assets/js/dataTables.bootstrap5.js' %}"></script>
+<script src="{% static 'assets/js/sweetalert2.all.min.js' %}"></script>
+<script src="{% static 'assets/js/select2.min.js' %}"></script>
+
+<script>
+  var win = navigator.platform.indexOf('Win') > -1;
+  if (win && document.querySelector('#sidenav-scrollbar')) {
+    var options = {
+      damping: '0.5'
+    }
+    Scrollbar.init(document.querySelector('#sidenav-scrollbar'), options);
+  }
+</script>
+<!-- Github buttons -->
+<script async defer src="{% static 'assets/js/buttons.js' %}"></script>
+<!-- Control Center for Material Dashboard: parallax effects, scripts for the example pages etc -->
+<script src="{% static 'assets/js/material-dashboard.js' %}"></script>
+{% comment %}
+{% if uri %}
+<script src="{% static 'assets/js/'|add:uri|add:'.js'|lower %}"></script>
+{% endif %}
+{% endcomment %}
+
+<script>
+  const Toast = Swal.mixin({
+    toast: true,
+    position: 'top-end',
+    showConfirmButton: false,
+    timer: 1500,
+    timerProgressBar: true,
+    onOpen: (toast) => {
+      toast.addEventListener('mouseenter', Swal.stopTimer)
+      toast.addEventListener('mouseleave', Swal.resumeTimer)
+    }
+  })
+  const Confirm = Swal.mixin({
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Yes',
+    cancelButtonText: 'No',
+    reverseButtons: true
+  })
+</script>

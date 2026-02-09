@@ -5,3 +5,8 @@ html, body, h1, h1, h3, .h1, .h2, .h3, .card .card-body {
 .pagination .active>.page-link {
   color: #fff;
 }
+
+.nav-pills .nav-link.active, .nav-pills .show>.nav-link {
+    color: #fff;
+    background-color: #e91e63;
+}

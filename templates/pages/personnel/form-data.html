@@ -1,11 +1,12 @@
 
 <div class="modal-header bg-gradient-primary">
-  <h5 class="modal-title text-white">{{ modde|title }} {{ segment|title }}</h5>
+  <h5 class="modal-title text-white">{{ mode|title }} {{ segment|title }}</h5>
   <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 </div>
 <div class="modal-body">
   <form method="post" action="" id="form-{{ form_name }}">
     {% csrf_token %}
+    {{ form.media }}
     {% for field in form %}
     {% if field.name == 'is_active' %}
     <div class="form-group mb-1{% if field.errors %} invalid{% endif %}">
@@ -42,5 +43,86 @@
       allowClear: true,
       dropdownParent: $('#modal'),
     });
+    $.each($('.dal-select2'), function () {
+      var url = $(this).data('autocomplete-light-url');
+      $(this).select2({
+        ajax: {
+          url: url,
+          dataType: 'json',
+        },
+        placeholder: "Choose from the list",
+        allowClear: true,
+        dropdownParent: $('#modal'),
+      });
+    });
+    {% if form_name == 'dependent' %}
+    $('#id_region').on('change', function () {
+      var id = $(this).val();
+      if (id) {
+        var url = "{% url 'province-autocomplete' %}?forward={\"region\":\""+id+"\"}";
+        
+        $('#id_province').select2('destroy');
+        $('#id_province').select2({
+          ajax: {
+            url: url,
+            dataType: 'json',
+          },
+          placeholder: "Choose from the list",
+          allowClear: true,
+          dropdownParent: $('#modal'),
+        });
+        
+        $('#id_municipality').val(null).trigger('change');
+        $('#id_barangay').val(null).trigger('change');
+      } else {
+        $('#id_province').val(null).trigger('change');
+        $('#id_municipality').val(null).trigger('change');
+        $('#id_barangay').val(null).trigger('change');
+      }
+    });
+
+    $('#id_province').on('change', function () {
+      var id = $(this).val();
+      if (id) {
+        var url = "{% url 'municipality-autocomplete' %}?forward={\"province\":\""+id+"\"}";
+        
+        $('#id_municipality').select2('destroy');
+        $('#id_municipality').select2({
+          ajax: {
+            url: url,
+            dataType: 'json',
+          },
+          placeholder: "Choose from the list",
+          allowClear: true,
+          dropdownParent: $('#modal'),
+        });
+        
+        $('#id_barangay').val(null).trigger('change');
+      } else {
+        $('#id_municipality').val(null).trigger('change');
+        $('#id_barangay').val(null).trigger('change');
+      }
+    });
+
+    $('#id_municipality').on('change', function () {
+      var id = $(this).val();
+      if (id) {
+        var url = "{% url 'barangay-autocomplete' %}?forward={\"municipality\":\""+id+"\"}";
+        
+        $('#id_barangay').select2('destroy');
+        $('#id_barangay').select2({
+          ajax: {
+            url: url,
+            dataType: 'json',
+          },
+          placeholder: "Choose from the list",
+          allowClear: true,
+          dropdownParent: $('#modal'),
+        });
+      } else {
+        $('#id_barangay').val(null).trigger('change');
+      }
+    });
+    {% endif %}
   });
 </script>

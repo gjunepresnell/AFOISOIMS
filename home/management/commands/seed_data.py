@@ -1,5 +1,9 @@
 from django.core.management.base import BaseCommand
 from home.models import *
+import pandas as pd
+import os
+from django.conf import settings
+
 class Command(BaseCommand):
     help = 'Seed the database with dummy data'
 
@@ -323,11 +327,86 @@ class Command(BaseCommand):
         for row in rows:
             obj, created = PFTRemarks.objects.update_or_create(remarks=row['remarks'], defaults=row)
         
+        # Create Relationship
+        rows = [
+            {'relationship':"Father", },
+            {'relationship':"Mother", },
+            {'relationship':"Husband", },
+            {'relationship':"Wife", },
+            {'relationship':"Daughter", },
+            {'relationship':"Son", },
+            {'relationship':"Adopted Daughter", },
+            {'relationship':"Adopted Son", },
+        ]
+        for row in rows:
+            obj, created = Relationship.objects.update_or_create(relationship=row['relationship'], defaults=row)
+        
+        # Create Marital Status
+        rows = [
+            {'marital_status':"SINGLE", },
+            {'marital_status':"MARRIED", },
+            {'marital_status':"SEPARATED", },
+            {'marital_status':"WIDOWED", },
+        ]
+        for row in rows:
+            obj, created = MaritalStatus.objects.update_or_create(marital_status=row['marital_status'], defaults=row)
+        
+        # Create Designation
+        excel_file = os.path.join(settings.MEDIA_ROOT, 'seed_data.xlsx')
+        if not os.path.exists(excel_file):
+            self.stdout.write(self.style.ERROR(f'File not found: {excel_file}'))
+            return
+        df = pd.read_excel(excel_file, sheet_name='Designations')
+        rows = []
+        
+        for index, row in df.iterrows():
+            designation = row['designation']
+            category = row['category'] if pd.notna(row['category']) else None            
+            obj, created = Designation.objects.update_or_create(designation=designation, defaults={'category': category,})
+        
+        # Create Courses
+        excel_file = os.path.join(settings.MEDIA_ROOT, 'seed_data.xlsx')
+        if not os.path.exists(excel_file):
+            self.stdout.write(self.style.ERROR(f'File not found: {excel_file}'))
+            return
+        df = pd.read_excel(excel_file, sheet_name='Courses')
+        rows = []
+        
+        for index, row in df.iterrows():
+            course = row['course']
+            category = row['category'] if pd.notna(row['category']) else None            
+            description = row['description'] if pd.notna(row['description']) else None            
+            obj, created = Course.objects.update_or_create(course=course, defaults={'category': category, 'description': description,})
+        
+        # Create Award Types
+        excel_file = os.path.join(settings.MEDIA_ROOT, 'seed_data.xlsx')
+        if not os.path.exists(excel_file):
+            self.stdout.write(self.style.ERROR(f'File not found: {excel_file}'))
+            return
+        df = pd.read_excel(excel_file, sheet_name='Awards')
+        rows = []
+        
+        for index, row in df.iterrows():
+            type = row['type']           
+            obj, created = AwardType.objects.update_or_create(type=type, defaults={})
+        
+        # Create Service Categories
+        excel_file = os.path.join(settings.MEDIA_ROOT, 'seed_data.xlsx')
+        if not os.path.exists(excel_file):
+            self.stdout.write(self.style.ERROR(f'File not found: {excel_file}'))
+            return
+        df = pd.read_excel(excel_file, sheet_name='Statement of Service')
+        rows = []
+        
+        for index, row in df.iterrows():
+            category = row['category']           
+            obj, created = ServiceCategory.objects.update_or_create(category=category, defaults={})
+
+        # Create Options
         rows = [
             {'app_name':'Ingtegrated Summary of Information Management System', 'app_brand':'ISOIMS', 'app_description':'', 'app_logo':'logo/default-logo.png', 'theme':'dark', 'theme_color':'navy', 'upload_max_size':'5120'},
         ]
 
-        # Create Options
         for row in rows:
             obj, created = Option.objects.update_or_create(
                 app_brand=row['app_brand'], defaults=row

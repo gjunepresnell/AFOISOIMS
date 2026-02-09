@@ -344,11 +344,15 @@ class Designation(CommonInfo):
 
 class Course(CommonInfo):
   course = models.CharField('Course', unique=True, max_length=255, null=False, blank=False, )
-  is_career = models.BooleanField('Is Career', default=False, null=False, blank=False, )
+  category = models.CharField('Category', max_length=255, default=None, null=True, blank=True, )
+  description = models.CharField('Description', max_length=255, default=None, null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_course', )
   
   def __str__(self):
-    return self.course
+    str = self.course
+    if self.category:
+      str += f' ({self.category})'
+    return str
   
   class Meta:
     ordering = ('created_at', )
@@ -430,6 +434,25 @@ class Profile(CommonInfo):
     return f"{str.strip()}"
   
   @property
+  def str_no_bos(self):
+    str = ""
+    if self.rank:
+      str += self.rank.rank + " "
+    if self.user.first_name:
+      str += self.user.first_name + " "
+    if self.middle_name:
+      str += self.middle_name + " "
+    if self.user.last_name:
+      str += self.user.last_name + " "
+    if self.ext_name:
+      str += self.ext_name + " "
+    if self.afpsn:
+      str += self.afpsn + " "
+    if self.rank and self.rank.type == "Officer":
+      str = str.upper()
+    return f"{str.strip()}"
+  
+  @property
   def age(self):
     if self.dob:
       today = date.today()
@@ -460,6 +483,10 @@ class Profile(CommonInfo):
       length_service = today.year - doc.year - ((today.month, today.day) < (doc.month, doc.day))
       return length_service
     return None
+  
+  @property
+  def get_ape(self):
+    return APE.objects.filter(user=self.user).all()
   
   class Meta:
     verbose_name        = "Profile"
@@ -636,7 +663,7 @@ class AdditionalDuty(CommonInfo):
   designation = models.ForeignKey(Designation, verbose_name='Designation', null=False, blank=False, related_name='additionalduty_designation', on_delete=models.RESTRICT, )  
   unit = models.ForeignKey(Office, verbose_name='Unit', null=False, blank=False, related_name='additionalduty_unit', on_delete=models.RESTRICT, )  
   date_start = models.DateField(verbose_name='Date start', null=False, blank=False, )
-  date_end = models.DateField(verbose_name='Date end', null=False, blank=False, )
+  date_end = models.DateField(verbose_name='Date end', default=None, null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_additionalduty', )
     
   class Meta:
@@ -650,7 +677,7 @@ class SpecialDuty(CommonInfo):
   designation = models.ForeignKey(Designation, verbose_name='Designation', null=False, blank=False, related_name='specialduty_designation', on_delete=models.RESTRICT, )  
   unit = models.ForeignKey(Office, verbose_name='Unit', null=False, blank=False, related_name='specialduty_unit', on_delete=models.RESTRICT, )  
   date_start = models.DateField(verbose_name='Date start', null=False, blank=False, )
-  date_end = models.DateField(verbose_name='Date end', null=False, blank=False, )
+  date_end = models.DateField(verbose_name='Date end', default=None, null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_specialduty', )
     
   class Meta:
@@ -664,7 +691,7 @@ class AssignmentHistory(CommonInfo):
   designation = models.ForeignKey(Designation, verbose_name='Designation', null=False, blank=False, related_name='assignmenthistory_designation', on_delete=models.RESTRICT, )  
   unit = models.ForeignKey(Office, verbose_name='Unit', null=False, blank=False, related_name='assignmenthistory_unit', on_delete=models.RESTRICT, )  
   date_start = models.DateField(verbose_name='Date start', null=False, blank=False, )
-  date_end = models.DateField(verbose_name='Date end', null=False, blank=False, )
+  date_end = models.DateField(verbose_name='Date end', default=None, null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_assignmenthistory', )
     
   class Meta:
@@ -744,8 +771,9 @@ class MilitaryAward(CommonInfo):
   uuid = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   user = models.ForeignKey(User, verbose_name='User', null=False, blank=False, related_name='militaryaward_user', on_delete=models.CASCADE, )
   date_received = models.DateField(verbose_name='Date received', null=False, blank=False, )
-  type = models.ForeignKey(AwardType, verbose_name='Type of award', null=False, blank=False, related_name='militaryaward_type', on_delete=models.RESTRICT, )
+  type = models.CharField('Type of Award', max_length=255, default=None, null=True, blank=True, )
   achievement = models.CharField('Achievement', max_length=500, default=None, null=True, blank=True, )
+  authority = models.CharField('Authority', max_length=500, default=None, null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_militaryaward', )
     
   class Meta:
@@ -757,8 +785,9 @@ class CivilianAward(CommonInfo):
   uuid = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   user = models.ForeignKey(User, verbose_name='User', null=False, blank=False, related_name='civilianaward_user', on_delete=models.CASCADE, )
   date_received = models.DateField(verbose_name='Date received', null=False, blank=False, )
-  type = models.ForeignKey(AwardType, verbose_name='Type of award', null=False, blank=False, related_name='civilianaward_type', on_delete=models.RESTRICT, )
+  type = models.CharField('Type of Award', max_length=255, default=None, null=True, blank=True, )
   achievement = models.CharField('Achievement', max_length=500, default=None, null=True, blank=True, )
+  authority = models.CharField('Authority', max_length=500, default=None, null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_civilianaward', )
     
   class Meta:

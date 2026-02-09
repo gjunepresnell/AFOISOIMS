@@ -175,10 +175,18 @@ class ProfilePrimaryForm(forms.ModelForm):
   pob_municipality = forms.ModelChoiceField(queryset=Municipality.objects.all(), label="Municipality (Place of Birth)", widget=autocomplete.ModelSelect2(url='pob_municipality-autocomplete', forward=['pob_province'], attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   pob_barangay = forms.ModelChoiceField(queryset=Barangay.objects.all(), label="Barangay (Place of Birth)", widget=autocomplete.ModelSelect2(url='pob_barangay-autocomplete', forward=['pob_municipality'], attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   pob_address = forms.CharField(label='House Nr, Street (Place of Birth)', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
+  date_entered = forms.DateField(label='Date Entered Military Service', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)
   
   class Meta:
     model = Profile
-    fields = ['middle_name', 'ext_name', 'afpsn', 'rank', 'fos', 'bos', 'status', 'contact_number', 'dob', 'pob_region', 'pob_province', 'pob_municipality', 'pob_barangay', 'pob_address', 'picture', ]
+    fields = ['middle_name', 'ext_name', 'afpsn', 'rank', 'fos', 'bos', 'status', 'contact_number', 'dob', 'pob_region', 'pob_province', 'pob_municipality', 'pob_barangay', 'pob_address', 'picture', 'date_entered', ]
+
+class ProfileDependentForm(forms.ModelForm):
+  marital_status = forms.ModelChoiceField(queryset=MaritalStatus.objects.all(), label="Marital Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  
+  class Meta:
+    model = Profile
+    fields = ['marital_status', ]
 
 class APEForm(BSModalModelForm):
   date = forms.DateField(label='Date taken', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)
@@ -196,3 +204,154 @@ class PFTForm(BSModalModelForm):
   class Meta:
     model = PFT
     fields = ['purpose', 'date', 'remarks']
+
+class DutyAssignmentForm(BSModalModelForm):
+  designation = forms.ModelChoiceField(queryset=Designation.objects.all(), label="Designation", widget=autocomplete.ModelSelect2(url='designation-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  unit = forms.ModelChoiceField(queryset=Office.objects.all(), label="Unit", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  date_start = forms.DateField(label='Date start', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)
+  
+  class Meta:
+    model = DutyAssignment
+    fields = ['designation', 'unit', 'date_start']
+
+class AdditionalDutyForm(BSModalModelForm):
+  designation = forms.ModelChoiceField(queryset=Designation.objects.all(), label="Designation", widget=autocomplete.ModelSelect2(url='designation-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  unit = forms.ModelChoiceField(queryset=Office.objects.all(), label="Unit", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  date_start = forms.DateField(label='Date start', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)
+  date_end = forms.DateField(label='Date end', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+  
+  class Meta:
+    model = AdditionalDuty
+    fields = ['designation', 'unit', 'date_start', 'date_end']
+
+class SpecialDutyForm(BSModalModelForm):
+  designation = forms.ModelChoiceField(queryset=Designation.objects.all(), label="Designation", widget=autocomplete.ModelSelect2(url='designation-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  unit = forms.ModelChoiceField(queryset=Office.objects.all(), label="Unit", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  date_start = forms.DateField(label='Date start', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)
+  date_end = forms.DateField(label='Date end', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+  
+  class Meta:
+    model = SpecialDuty
+    fields = ['designation', 'unit', 'date_start', 'date_end']
+
+class PreviousAssignmentForm(BSModalModelForm):
+  designation = forms.ModelChoiceField(queryset=Designation.objects.all(), label="Designation", widget=autocomplete.ModelSelect2(url='designation-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  unit = forms.ModelChoiceField(queryset=Office.objects.all(), label="Unit", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  date_start = forms.DateField(label='Date start', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)
+  date_end = forms.DateField(label='Date end', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+  
+  class Meta:
+    model = AssignmentHistory
+    fields = ['designation', 'unit', 'date_start', 'date_end']
+
+class DependentForm(BSModalModelForm):
+  relationship = forms.ModelChoiceField(queryset=Relationship.objects.all(), label="Relationship", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  name = forms.CharField(label='Name', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  contact_number = forms.CharField(label='Contac Number', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  dob = forms.DateField(label='Date of Birth', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)  
+  region = forms.ModelChoiceField(queryset=Region.objects.all(), label="Region (Address)", widget=autocomplete.ModelSelect2(url='region-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  province = forms.ModelChoiceField(queryset=Province.objects.all(), label="Province (Address)", widget=autocomplete.ModelSelect2(url='province-autocomplete', forward=['region'], attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  municipality = forms.ModelChoiceField(queryset=Municipality.objects.all(), label="Municipality (Address)", widget=autocomplete.ModelSelect2(url='municipality-autocomplete', forward=['province'], attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  barangay = forms.ModelChoiceField(queryset=Barangay.objects.all(), label="Barangay (Address)", widget=autocomplete.ModelSelect2(url='barangay-autocomplete', forward=['municipality'], attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  address = forms.CharField(label='House Nr, Street (Address)', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
+  landbank = forms.CharField(label='Bank Account (LBP)', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  
+  class Meta:
+    model = Dependent
+    fields = ['relationship', 'name', 'contact_number', 'dob', 'region', 'province', 'municipality', 'barangay', 'address', 'landbank', ]
+
+class SpouseForm(forms.ModelForm):
+  name = forms.CharField(label='Name', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  contact_number = forms.CharField(label='Contac Number', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  dob = forms.DateField(label='Date of Birth', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+  pob_region = forms.ModelChoiceField(queryset=Region.objects.all(), label="Region (Place of Birth)", widget=autocomplete.ModelSelect2(url='region-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  pob_province = forms.ModelChoiceField(queryset=Province.objects.all(), label="Province (Place of Birth)", widget=autocomplete.ModelSelect2(url='pob_province-autocomplete', forward=['pob_region'], attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  pob_municipality = forms.ModelChoiceField(queryset=Municipality.objects.all(), label="Municipality (Place of Birth)", widget=autocomplete.ModelSelect2(url='pob_municipality-autocomplete', forward=['pob_province'], attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  pob_barangay = forms.ModelChoiceField(queryset=Barangay.objects.all(), label="Barangay (Place of Birth)", widget=autocomplete.ModelSelect2(url='pob_barangay-autocomplete', forward=['pob_municipality'], attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  pob_address = forms.CharField(label='House Nr, Street (Place of Birth)', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
+  date_marriage = forms.DateField(label='Date of Marriage', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+  
+  class Meta:
+    model = Spouse
+    fields = ['name', 'contact_number', 'dob', 'pob_region', 'pob_province', 'pob_municipality', 'pob_barangay', 'pob_address', 'date_marriage', ]
+
+class CivilianEducationForm(BSModalModelForm):
+  course = forms.ModelChoiceField(queryset=Course.objects.all(), label="Course taken", widget=autocomplete.ModelSelect2(url='course-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  school_name = forms.CharField(label='Name of School', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  date_completed = forms.DateField(label='Date completed', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+  rating = forms.CharField(label='Rating', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  ranking = forms.CharField(label='Ranking', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  
+  class Meta:
+    model = CivilianEducation
+    fields = ['course', 'school_name', 'date_completed', 'rating', 'ranking']
+
+class CivilianTrainingForm(BSModalModelForm):
+  course = forms.ModelChoiceField(queryset=Course.objects.all(), label="Course taken", widget=autocomplete.ModelSelect2(url='course-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  school_name = forms.CharField(label='Name of School', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  date_completed = forms.DateField(label='Date completed', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+  rating = forms.CharField(label='Rating', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  ranking = forms.CharField(label='Ranking', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  
+  class Meta:
+    model = CivilianTraining
+    fields = ['course', 'school_name', 'date_completed', 'rating', 'ranking']
+
+class CareerCourseForm(BSModalModelForm):
+  course = forms.ModelChoiceField(queryset=Course.objects.all(), label="Course taken", widget=autocomplete.ModelSelect2(url='course-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  school_name = forms.CharField(label='Name of School', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  date_completed = forms.DateField(label='Date completed', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+  
+  class Meta:
+    model = CareerCourse
+    fields = ['course', 'school_name', 'date_completed']
+
+class NonCareerCourseForm(BSModalModelForm):
+  course = forms.ModelChoiceField(queryset=Course.objects.all(), label="Course taken", widget=autocomplete.ModelSelect2(url='course-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  school_name = forms.CharField(label='Name of School', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  date_completed = forms.DateField(label='Date completed', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+  
+  class Meta:
+    model = NonCareerCourse
+    fields = ['course', 'school_name', 'date_completed']
+
+class AwardForm(BSModalModelForm):
+  date_received = forms.DateField(label='Date received', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)
+  type = forms.ModelChoiceField(queryset=AwardType.objects.all(), label="Type of award", widget=autocomplete.ModelSelect2(url='award-type-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
+  achievement = forms.CharField(label='Achievement', max_length=500, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  authority = forms.CharField(label='Authority', max_length=500, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  
+  class Meta:
+    model = Award
+    fields = ['date_received', 'type', 'achievement', 'authority', ]
+
+class MilitaryAwardForm(BSModalModelForm):
+  date_received = forms.DateField(label='Date received', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)
+  type = forms.CharField(label='Type of award', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  achievement = forms.CharField(label='Achievement', max_length=500, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  authority = forms.CharField(label='Authority', max_length=500, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  
+  class Meta:
+    model = MilitaryAward
+    fields = ['date_received', 'type', 'achievement', 'authority', ]
+
+class CivilianAwardForm(BSModalModelForm):
+  date_received = forms.DateField(label='Date received', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)
+  type = forms.CharField(label='Type of award', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  achievement = forms.CharField(label='Achievement', max_length=500, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  authority = forms.CharField(label='Authority', max_length=500, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  
+  class Meta:
+    model = CivilianAward
+    fields = ['date_received', 'type', 'achievement', 'authority', ]
+
+class StatementOfServiceForm(BSModalModelForm):  
+  category = forms.ModelChoiceField(queryset=ServiceCategory.objects.all(), label="Category", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  rank = forms.ModelChoiceField(queryset=Rank.objects.all(), label="Rank", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  authority = forms.CharField(label='Authority', max_length=500, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  date_start = forms.DateField(label='Date start', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)
+  date_end = forms.DateField(label='Date end', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+  
+  class Meta:
+    model = StatementOfService
+    fields = ['category', 'rank', 'authority', 'date_start', 'date_end']

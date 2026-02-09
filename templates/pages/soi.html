@@ -1,0 +1,228 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOI</title>
+  <style>
+    @page{
+      size: A4 landscape;
+      margin-top: 0.5in;
+      margin-right: 0.5in;
+      margin-bottom: 0.5in;
+      margin-left: 0.5in;
+      font-family: 'Arial Narrow', Arial, sans-serif !important;
+
+      @bottom-center {
+        content: counter(page) " of " counter(pages);
+        margin-bottom: 65px;
+      }
+    }
+    body{
+      font-family: 'Arial Narrow', Arial, sans-serif !important;
+      margin: 0;
+      padding: 0;
+    }
+    .report-header {
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+    }
+    .header-logo {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .header-title {
+      text-align: center;
+      font-weight: bold;
+      font-size: 10pt;
+      line-height: normal;
+    }
+    .header-subtitle {
+      text-align: center;
+      font-size: 12px;
+      color: #555;
+      margin: 3px 0;
+    }
+    .header-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #ddd;
+    }
+    .info-item {
+      flex: 1;
+    }
+    .info-label {
+      font-weight: bold;
+      margin-right: 5px;
+    }
+    .custom-table{
+      border-collapse: collapse;
+      width: 100%;
+      border: 1px solid black;
+    }
+    .custom-table th, .custom-table td {
+      border: 1px solid black;
+    }
+    .div-signatures{
+      font-family: Arial !important;
+    }
+    .f-arial{
+      font-family: Arial !important;
+    }
+  </style>
+  <link href="{% static 'assets/css/bootstrap.min.css' %}" rel="stylesheet">
+</head>
+<body>
+  <!-- Report Header -->
+  <div class="report-header d-flex justify-content-between f-arial">
+    <div class="header-logo">
+      <!-- Add your organization logo here if needed -->
+      <img src="{{ options.app_logo.url }}" alt="Organization Logo" style="max-width: 80px; height: auto;">
+    </div>
+    <div class="header-title">
+      <p class="mb-2">GENERAL HEADQUARTERS<br>
+      ARMED FORCES OF THE PHILIPPINES<br>
+      Camp General Emilio Aguinaldo, Quezon City</p>
+      <p class="mb-2" style="font-size: large;">C O N F I D E N T I A L</p>
+      SUMMARY OF INFORMATION<br>
+      <span>({% now "d F Y" %})</span>
+    </div>
+    <div class="header-logo">
+      <!-- Add your organization logo here if needed -->
+      <img src="{% static 'assets/images/afptr_logo.png' %}" alt="Organization Logo" style="max-width: 80px; height: auto;">
+    </div>
+  </div>
+  
+  <div class="d-row">
+    <table class="table table-border table-sm w-100 text-center f-arial">
+      <tr class="border-top border-bottom border-3 border-dark font-weight-bold">
+        <td class="py-0 text-left" style="width: auto;">{{ profile.str_no_bos }}</td>
+        <td class="py-0 text-center" style="width: 100px;">{% if profile.fos %}{{ profile.fos }}{% endif %}</td>
+        <td class="py-0 text-center" style="width: 100px;">{% if profile.bos %}{{ profile.bos }}{% endif %}</td>
+        <td class="py-0 text-center" style="width: 100px;">{% if profile.status %}{{ profile.status }}{% endif %}</td>
+      </tr>
+      <tr class="f-arial font-italic" style="font-size: 8pt;">
+        <td class="py-0 text-left">(Rank, First Name, Middle Name, Last Name, Suffix, AFPSN)</td>
+        <td class="py-0 text-center">(FOS/MOS)</td>
+        <td class="py-0 text-center">(BOS)</td>
+        <td class="py-0 text-center">(STATUS)</td>
+      </tr>
+    </table>
+  </div>
+  <div class="d-row">
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="" style="font-size: 9pt;">
+        <td class="py-0 text-left" style="width: 100px;"></td>
+        <td class="py-0 text-center" style="width: auto">House, Street, Brgy</td>
+        <td class="py-0 text-center" style="width: auto">City/Municipality</td>
+        <td class="py-0 text-center" style="width: auto">State/Provice</td>
+        <td class="py-0 text-center" style="width: 80px;">Zip Code</td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left">1. HOME ADDRESS</td>
+        <td class="py-2 text-left font-weight-bold">{% if user.address.permanent_address %}{{ user.address.permanent_address }}{% endif %}{% if user.address.permanent_barangay %}, {{ user.address.permanent_barangay }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if user.address.permanent_municipality %}{{ user.address.permanent_municipality }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if user.address.permanent_province %}{{ user.address.permanent_province }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if user.address.permanent_zip_code %}{{ user.address.permanent_zip_code }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left">2. PRESENT ADDRESS</td>
+        <td class="py-2 text-left font-weight-bold">{% if user.address.present_address %}{{ user.address.present_address }}{% endif %}{% if user.address.present_barangay %}, {{ user.address.present_barangay }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if user.address.present_municipality %}{{ user.address.present_municipality }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if user.address.present_province %}{{ user.address.present_province }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if user.address.present_zip_code %}{{ user.address.present_zip_code }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left">3. OFFICE ADDRESS</td>
+        <td class="py-2 text-left font-weight-bold">{% if user.address.office_address %}{{ user.address.office_address }}{% endif %}{% if user.address.office_barangay %}, {{ user.address.office_barangay }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if user.address.office_municipality %}{{ user.address.office_municipality }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if user.address.office_province %}{{ user.address.office_province }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if user.address.office_zip_code %}{{ user.address.office_zip_code }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left">4. EMAIL ADDRESS</td>
+        <td class="py-2 text-left font-weight-bold">{% if user.email %}{{ user.email }}{% endif %}</td>
+        <td class="py-2 text-left"></td>
+        <td class="py-2 text-left"></td>
+        <td class="py-2 text-left"></td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left">5. CONTACT NR</td>
+        <td class="py-2 text-left font-weight-bold">{% if profile.contact_number %}{{ profile.contact_number }}{% endif %}</td>
+        <td class="py-2 text-left"></td>
+        <td class="py-2 text-left"></td>
+        <td class="py-2 text-left"></td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left">6. DATE OF BIRTH<br>&nbsp;&nbsp;&nbsp;&nbsp;PLACE OF BIRTH</td>
+        <td class="py-2 text-left font-weight-bold" colspan="1">{{ profile.dob|date:"d F Y" }}<br>{% if profile.pob_municipality %}{{ profile.pob_municipality }}{% endif %}{% if profile.pob_province %}, {{ profile.pob_province }}{% endif %}</td>
+        <td class="py-2 text-left" colspan="3">AGE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="font-weight-bold">{{ profile.age }}</span><br>ETHNICITY&nbsp;&nbsp;<span class="font-weight-bold">{% if profile.ethnicity %}{{ profile.ethnicity }}{% endif %}</span></td>
+      </tr>
+    </table>
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left" style="width: 320px;">7. DATE ENTERED MILITARY SERVICE</td>
+        <td class="py-2 text-left font-weight-bold" style="width: auto;">{% if profile.date_entered %}{{ profile.date_entered|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold" style="width: 150px;"></td>
+        <td class="py-2 text-center font-weight-bold" style="width: 130px;"></td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left">8. SOURCE OF COMMISSION/ENLISTMENT</td>
+        <td class="py-2 text-left font-weight-bold" colspan="3">{% if profile.source %}{{ profile.source }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left">9. DATE OF COMMISSION/ENLISTMENT</td>
+        <td class="py-2 text-left font-weight-bold">{% if profile.doc %}{{ profile.doc|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center">10. DATE OF LAST PROMOTION</td>
+        <td class="py-2 text-center font-weight-bold">{% if profile.dolp %}{{ profile.dolp|date:"d F Y" }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left">11. DATE OF COMPULSORY RETIREMENT</td>
+        <td class="py-2 text-left font-weight-bold">{% if profile.doret %}{{ profile.doret|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center">12. LENGTH OF SERVICE</td>
+        <td class="py-2 text-center font-weight-bold">{% if profile.length_service %}{{ profile.length_service }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left" colspan="4">13. APE</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: 320px; background-color: #42424a !important;">Date Taken</td>
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Profile</td>
+      </tr>
+      {% for x in profile.get_ape %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.date %}{{ x.date|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.profile %}{{ x.profile }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left">14. APE</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: 320px; background-color: #42424a !important;">Purpose</td>
+        <td class="py-2 text-center" style="width: 200px; background-color: #42424a !important;">Date Taken</td>
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Remarks</td>
+      </tr>
+      {% for x in profile.get_ape %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.date %}{{ x.date|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.profile %}{{ x.profile }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.profile %}{{ x.profile }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <h5 class="text-center font-weight-bold mb-1">SUMMARY OF INFORMATION {{ profile }}</h5>
+</body>
+</html>

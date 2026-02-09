@@ -15,38 +15,162 @@
         <h3 class="mb-0 h4 font-weight-bolder">{{ segment|title }} <small class="font-weight-normal h5 ms-1">Update</small></h3>
       </div>
     </div>
-    {% include "pages/personnel/nav.html" %}    
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="card">
-          <div class="card-header border py-1 bg-light justify-content-between d-flex align-items-center">
-            <h5 class="my-0">APE</h5>
-            <div class="btn-group float-end tbl-toolbar">
-              <button id="create-ape" class="btn btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>
+    {% include "pages/personnel/nav.html" %}
+    <div class="d-flex align-items-start">
+      <div class="nav flex-column nav-pills me-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+        <a href="{% url 'personnel-professional' profile.uuid 'ape' %}" class="nav-link{% if tab == 'ape' %} active{% endif %}" id="v-pills-ape-tab" data-bs-target="#v-pills-ape" type="button" role="tab" aria-controls="v-pills-ape" aria-selected="true">APE</a>
+        <a href="{% url 'personnel-professional' profile.uuid 'pft' %}" class="nav-link{% if tab == 'pft' %} active{% endif %}" id="v-pills-pft-tab" data-bs-target="#v-pills-pft" type="button" role="tab" aria-controls="v-pills-pft" aria-selected="false">PFT</a>
+        <a href="{% url 'personnel-professional' profile.uuid 'assignment' %}" class="nav-link{% if tab == 'assignment' %} active{% endif %}" id="v-pills-assignment-tab" data-bs-target="#v-pills-assignment" type="button" role="tab" aria-controls="v-pills-assignment" aria-selected="false">Assignment</a>
+        <a href="{% url 'personnel-professional' profile.uuid 'civilianschooling' %}" class="nav-link{% if tab == 'civilianschooling' %} active{% endif %}" id="v-pills-civilianschooling-tab" data-bs-target="#v-pills-civilianschooling" type="button" role="tab" aria-controls="v-pills-civilianschooling" aria-selected="false">Civilian Schooling</a>
+        <a href="{% url 'personnel-professional' profile.uuid 'militaryschooling' %}" class="nav-link{% if tab == 'militaryschooling' %} active{% endif %}" id="v-pills-militaryschooling-tab" data-bs-target="#v-pills-militaryschooling" type="button" role="tab" aria-controls="v-pills-militaryschooling" aria-selected="false">Military Schooling</a>
+        <a href="{% url 'personnel-professional' profile.uuid 'award' %}" class="nav-link{% if tab == 'award' %} active{% endif %}" id="v-pills-award-tab" data-bs-target="#v-pills-award" type="button" role="tab" aria-controls="v-pills-award" aria-selected="false">Awards/Decorations/ Commendations</a>
+        <a href="{% url 'personnel-professional' profile.uuid 'statementofservice' %}" class="nav-link{% if tab == 'statementofservice' %} active{% endif %}" id="v-pills-statementofservice-tab" data-bs-target="#v-pills-statementofservice" type="button" role="tab" aria-controls="v-pills-statementofservice" aria-selected="false">Statement of Service</a>
+      </div>
+      <div class="tab-content w-100" id="v-pills-tabContent">
+        <div class="tab-pane fade{% if tab == 'ape' %} show active{% endif %}" id="v-pills-ape" role="tabpanel" aria-labelledby="v-pills-ape-tab">
+          <div class="card">
+            <div class="card-header border py-1 bg-light justify-content-between d-flex align-items-center">
+              <h5 class="my-0">13. APE</h5>
+              <div class="btn-group float-end tbl-toolbar">
+                <button id="create-ape" class="btn btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>
+              </div>
             </div>
-          </div>
-          <div class="card-body p-0">
-            <div class="table-responsive p-0">
-              <table class="table align-items-center mb-0" id="tbl_ape">
-              </table>
+            <div class="card-body p-0">
+              <div class="table-responsive p-0">
+                <table class="table align-items-center mb-0" id="tbl_ape">
+                </table>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="card">
-          <div class="card-header border py-1 bg-light justify-content-between d-flex align-items-center">
-            <h5 class="my-0">PFT</h5>
-            <div class="btn-group float-end tbl-toolbar">
-              <button id="create-pft" class="btn btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>
+        <div class="tab-pane fade{% if tab == 'pft' %} show active{% endif %}" id="v-pills-pft" role="tabpanel" aria-labelledby="v-pills-pft-tab">          
+          <div class="card">
+            <div class="card-header border py-1 bg-light justify-content-between d-flex align-items-center">
+              <h5 class="my-0">14. PFT</h5>
+              <div class="btn-group float-end tbl-toolbar">
+                <button id="create-pft" class="btn btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>
+              </div>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive p-0">
+                <table class="table align-items-center mb-0" id="tbl_pft">
+                </table>
+              </div>
             </div>
           </div>
-          <div class="card-body p-0">
-            <div class="table-responsive p-0">
-              <table class="table align-items-center mb-0" id="tbl_pft">
-              </table>
+        </div>
+        <div class="tab-pane fade{% if tab == 'assignment' %} show active{% endif %}" id="v-pills-assignment" role="tabpanel" aria-labelledby="v-pills-assignment-tab">
+          <div class="card">
+            <div class="card-header border py-1 bg-light">
+              <h5 class="my-0">15. ASSIGNMENT</h5>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">A. Duty Assignment</h6>
+                <table class="table align-items-center mb-0" id="tbl_duty">
+                </table>
+              </div>
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">B. Additional Duty</h6>
+                <table class="table align-items-center mb-0" id="tbl_additional">
+                </table>
+              </div>
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">C. Special Duty</h6>
+                <table class="table align-items-center mb-0" id="tbl_special">
+                </table>
+              </div>
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">D. Previous Assignment</h6>
+                <table class="table align-items-center mb-0" id="tbl_previous">
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane fade{% if tab == 'civilianschooling' %} show active{% endif %}" id="v-pills-civilianschooling" role="tabpanel" aria-labelledby="v-pills-civilianschooling-tab">
+          <div class="card">
+            <div class="card-header border py-1 bg-light">
+              <h5 class="my-0">16. CIVILIAN SCHOOLING</h5>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">A. Educational Attainment</h6>
+                <table class="table align-items-center mb-0" id="tbl_civilianeducation">
+                </table>
+              </div>
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">B. Other Training/Seminar</h6>
+                <table class="table align-items-center mb-0" id="tbl_civiliantraining">
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane fade{% if tab == 'militaryschooling' %} show active{% endif %}" id="v-pills-militaryschooling" role="tabpanel" aria-labelledby="v-pills-militaryschooling-tab">
+          <div class="card">
+            <div class="card-header border py-1 bg-light">
+              <h5 class="my-0">17. MILITARY SCHOOLING</h5>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">A. Career Course</h6>
+                <table class="table align-items-center mb-0" id="tbl_careercourse">
+                </table>
+              </div>
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">B. Non-Career Course</h6>
+                <table class="table align-items-center mb-0" id="tbl_noncareercourse">
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane fade{% if tab == 'award' %} show active{% endif %}" id="v-pills-award" role="tabpanel" aria-labelledby="v-pills-award-tab">
+          <div class="card">
+            <div class="card-header border py-1 bg-light">
+              <h5 class="my-0">18. Awards/Decorations/Commendations</h5>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">A. Awards and Decorations</h6>
+                <table class="table align-items-center mb-0" id="tbl_award">
+                </table>
+              </div>
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">B. Military Awards</h6>
+                <table class="table align-items-center mb-0" id="tbl_militaryaward">
+                </table>
+              </div>
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">C. Civilian Awards</h6>
+                <table class="table align-items-center mb-0" id="tbl_civilianaward">
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane fade{% if tab == 'statementofservice' %} show active{% endif %}" id="v-pills-statementofservice" role="tabpanel" aria-labelledby="v-pills-statementofservice-tab">
+          <div class="card">
+            <div class="card-header border py-1 bg-light">
+              <h5 class="my-0">19. Statement of Service</h5>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">A. Military Service</h6>
+                <table class="table align-items-center mb-0" id="tbl_statementofservice">
+                </table>
+              </div>
+              <!-- <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">B. Military Awards</h6>
+                <table class="table align-items-center mb-0" id="tbl_militaryaward">
+                </table>
+              </div>
+              <div class="table-responsive border rounded bg-light p-2 mb-3">
+                <h6 class="mb-0">C. Civilian Awards</h6>
+                <table class="table align-items-center mb-0" id="tbl_civilianaward">
+                </table>
+              </div> -->
             </div>
           </div>
         </div>
@@ -75,22 +199,43 @@
       placeholder: "Choose from the list",
       allowClear: true,
     });
+
+    const tables = ['ape', 'pft', 'duty', 'additional', 'special', 'previous', 'civilianeducation', 'civiliantraining', 'careercourse', 'noncareercourse', 'award', 'militaryaward', 'civilianaward', 'statementofservice',];
     
-    // APE Table
-    $('#tbl_ape').on('initComplete', function (event, table) {
-      $("#create-ape").modalForm({
-        formURL: "ape/create/"
+    for (let i = 0; i < tables.length; i++) {
+      const tbl = tables[i];
+      $('#tbl_'+tbl).on('initComplete', function (event, table) {
+        $("#create-"+tbl).modalForm({ formURL: tbl+"/create/" });
       });
-    });
-    $('#tbl_ape').on('draw.dt', function(table, settings) {
-      $(".update-ape").each(function () {
-        $(this).modalForm({ formURL: $(this).data("form-url") });
+      $('#tbl_'+tbl).on('draw.dt', function(table, settings) {
+        $(".update-"+tbl).each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url") });
+        });
+
+        $(".delete-"+tbl).each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+        });
       });
 
-      $(".delete-ape").each(function () {
-        $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+      $(document).on('submit', '#form-'+tbl, function (e) {
+        e.preventDefault();
+        const form = this;
+
+        Swal.fire({
+          title: 'Are you sure?',
+          text: 'Would you like to proceed?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, Proceed!',
+          cancelButtonText: 'No, cancel!',
+          reverseButtons: true
+        }).then((result) => {
+          if (result.isConfirmed) {
+            form.submit();
+          }
+        });
       });
-    });
+    }
 
     AjaxDatatableViewUtils.initialize_table(
       $('#tbl_ape'),
@@ -107,26 +252,202 @@
       }, {},
     );
 
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_pft'),
+      "{% url 'personnel-professional-pft' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_duty'),
+      "{% url 'personnel-professional-duty' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_additional'),
+      "{% url 'personnel-professional-additional' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_special'),
+      "{% url 'personnel-professional-special' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_previous'),
+      "{% url 'personnel-professional-previous' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_civilianeducation'),
+      "{% url 'personnel-professional-civilianeducation' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_civiliantraining'),
+      "{% url 'personnel-professional-civiliantraining' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_careercourse'),
+      "{% url 'personnel-professional-careercourse' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_noncareercourse'),
+      "{% url 'personnel-professional-noncareercourse' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_award'),
+      "{% url 'personnel-professional-award' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_militaryaward'),
+      "{% url 'personnel-professional-militaryaward' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_civilianaward'),
+      "{% url 'personnel-professional-civilianaward' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_statementofservice'),
+      "{% url 'personnel-professional-statementofservice' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
     $(document).on('submit', '#form-data', function (e) {
-      e.preventDefault();
-      const form = this;
-
-      Swal.fire({
-        title: 'Are you sure?',
-        text: 'Would you like to proceed?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, Proceed!',
-        cancelButtonText: 'No, cancel!',
-        reverseButtons: true
-      }).then((result) => {
-        if (result.isConfirmed) {
-          form.submit();
-        }
-      });
-    });
-
-    $(document).on('submit', '#form-ape', function (e) {
       e.preventDefault();
       const form = this;
 

@@ -1,3 +1,5 @@
+import html
+import logging
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy, reverse
 from django.http import HttpResponse
@@ -23,6 +25,13 @@ from django.contrib.auth.models import User
 from two_factor.views.core import LoginView as BaseLoginView
 from dal import autocomplete
 from ph_geography.models import *
+from django.template.loader import get_template, render_to_string
+from xhtml2pdf import pisa
+from weasyprint import HTML
+import tempfile
+from io import BytesIO
+
+logger = logging.getLogger(__name__)
 
 # Create your views here.
 
@@ -130,7 +139,7 @@ class PersonnelAjaxDatatableView(AjaxDatatableView):
     row['age'] = obj.profile.age
     row['doret'] = obj.profile.doret
     edit_url = reverse('update-personnel', kwargs={'uuid': obj.profile.uuid })
-    # change_password_url = reverse('change-password-user', kwargs={'uuid': obj.uuid })
+    soi_url = reverse('generate-soi', kwargs={'uuid': obj.profile.uuid })
     # delete_url = reverse('delete-user', kwargs={'pk': obj.user.id })
     row['tools'] = (
       f'<div class="dropdown">'
@@ -138,7 +147,7 @@ class PersonnelAjaxDatatableView(AjaxDatatableView):
       f'<i class="fas fa-sliders-h"></i></button>'
       f'<ul class="dropdown-menu dropdown-menu-end">'
       f'<li><a class="dropdown-item bs-modal update-data2" href="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a></li>'
-      f'<li><a class="dropdown-item bs-modal change-password-data" href="#" data-form-url="#"><i class="fas fa-key"></i> Change Password</a></li>'
+      f'<li><a class="dropdown-item bs-modal" href="{soi_url}" target="_blank"><i class="fas fa-file"></i> Generate SOI</a></li>'
       f'<li><hr class="dropdown-divider border-secondary"></li>'
       f'<li><a class="dropdown-item text-danger bs-modal delete-data" href="#" data-form-url="#"><i class="fas fa-trash"></i> Delete</a></li>'
       f'</ul></div>'
@@ -203,7 +212,7 @@ def personnel_primary(request, uuid):
         userForm.save()
         profileForm.save()
       messages.success(request, 'Personnel details was successfully updated!')
-      return redirect('personnel')
+      return redirect('update-personnel', uuid=uuid )
     else:
       messages.error(request, 'Please correct the error.')
   context = {
@@ -218,15 +227,16 @@ def personnel_primary(request, uuid):
   return render(request, template, context)
 
 @login_required(login_url='login')
-def professional_view(request, uuid):
+def professional_view(request, uuid, tab='ape'):
   template = 'pages/personnel/professional.html'
   user = get_object_or_404(User, profile__uuid=uuid)
   profile = Profile.objects.get(user=int(user.id))
   context = {
     'segment' : 'Personnel',
     'uri' : 'personnel',
-    'modal_size' : 'sm',
+    'modal_size' : 'md',
     'active_nav' : 'professional',
+    'tab' : tab,
     'options': get_settings(),
     'profile' : profile,
   }
@@ -274,7 +284,7 @@ class APECreateView(BSModalCreateView):
     form.instance.user = user
     form.save()
     messages.success(self.request, 'APE details was successfully created.')
-    return redirect('personnel-professional', uuid=uuid)
+    return redirect('personnel-professional', uuid=uuid, tab='ape')
   
   def get_context_data(self, **kwargs):
     ctx = super(APECreateView, self).get_context_data(**kwargs)
@@ -293,7 +303,7 @@ class APEUpdateView(BSModalUpdateView):
     uuid = self.kwargs.get('uuid')
     form.save()
     messages.success(self.request, 'APE details was successfully updated.')
-    return redirect('personnel-professional', uuid=uuid)
+    return redirect('personnel-professional', uuid=uuid, tab='ape')
   
   def get_context_data(self, **kwargs):
     ctx = super(APEUpdateView, self).get_context_data(**kwargs)
@@ -310,7 +320,7 @@ class APEDeleteView(BSModalDeleteView):
   
   def get_success_url(self):
     uuid = self.kwargs.get('uuid')
-    return reverse('personnel-professional', kwargs={'uuid':uuid})
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'ape'})
   
   def get_context_data(self, **kwargs):
     ctx = super(APEDeleteView, self).get_context_data(**kwargs)
@@ -364,7 +374,7 @@ class PFTCreateView(BSModalCreateView):
     form.instance.user = user
     form.save()
     messages.success(self.request, 'PFT details was successfully created.')
-    return redirect('personnel-professional', uuid=uuid)
+    return redirect('personnel-professional', uuid=uuid, tab='pft')
   
   def get_context_data(self, **kwargs):
     ctx = super(PFTCreateView, self).get_context_data(**kwargs)
@@ -383,7 +393,7 @@ class PFTUpdateView(BSModalUpdateView):
     uuid = self.kwargs.get('uuid')
     form.save()
     messages.success(self.request, 'PFT details was successfully updated.')
-    return redirect('personnel-professional', uuid=uuid)
+    return redirect('personnel-professional', uuid=uuid, tab='pft')
   
   def get_context_data(self, **kwargs):
     ctx = super(PFTUpdateView, self).get_context_data(**kwargs)
@@ -400,7 +410,7 @@ class PFTDeleteView(BSModalDeleteView):
   
   def get_success_url(self):
     uuid = self.kwargs.get('uuid')
-    return reverse('personnel-professional', kwargs={'uuid':uuid})
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'pft'})
   
   def get_context_data(self, **kwargs):
     ctx = super(PFTDeleteView, self).get_context_data(**kwargs)
@@ -408,7 +418,1207 @@ class PFTDeleteView(BSModalDeleteView):
     ctx['mode'] = 'Delete'
     ctx['form_name'] = 'pft'
     ctx['options'] = get_settings()
-    ctx['object_name'] = f'{self.object.date} ({self.object.profile})'
+    ctx['object_name'] = f'{self.object.date} ({self.object.purpose})'
+    return ctx
+
+class DutyAssignmentAjaxDatatableView(AjaxDatatableView):
+  model = DutyAssignment
+  title = 'Duty Assignment'
+  
+  initial_order = [["date_start", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'designation', 'title': 'Designation', 'foreign_field': 'designation__designation',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'unit', 'title': 'Unit', 'foreign_field': 'unit__office',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_start', 'title': 'Date start',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-duty" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-duty', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-duty', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-duty btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-duty btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class DutyAssignmentCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = DutyAssignmentForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Duty assignment details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='assignment')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(DutyAssignmentCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Duty Assignment'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'duty'
+    ctx['options'] = get_settings()
+    return ctx
+
+class DutyAssignmentUpdateView(BSModalUpdateView):
+  model = DutyAssignment
+  template_name = 'pages/personnel/form-data.html'
+  form_class = DutyAssignmentForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Duty assignment details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='assignment')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(DutyAssignmentUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Duty Assignment'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'duty'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class DutyAssignmentDeleteView(BSModalDeleteView):
+  model = DutyAssignment
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Duty assignment was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'assignment'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(DutyAssignmentDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Duty Assignment'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'duty'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'{self.object.designation} - {self.object.unit}  ({self.object.date_start})'
+    return ctx
+
+class AdditionalDutyAjaxDatatableView(AjaxDatatableView):
+  model = AdditionalDuty
+  title = 'Additional Duty'
+  
+  initial_order = [["date_start", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'designation', 'title': 'Designation', 'foreign_field': 'designation__designation',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'unit', 'title': 'Unit', 'foreign_field': 'unit__office',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_start', 'title': 'Date start',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_end', 'title': 'Date end',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-additional" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-additional', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-additional', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-additional btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-additional btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class AdditionalDutyCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = AdditionalDutyForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Additional duty details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='assignment')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(AdditionalDutyCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Additional Duty'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'additional'
+    ctx['options'] = get_settings()
+    return ctx
+
+class AdditionalDutyUpdateView(BSModalUpdateView):
+  model = AdditionalDuty
+  template_name = 'pages/personnel/form-data.html'
+  form_class = AdditionalDutyForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Additional duty details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='assignment')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(AdditionalDutyUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Additional Duty'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'additional'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class AdditionalDutyDeleteView(BSModalDeleteView):
+  model = AdditionalDuty
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Additional duty was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'assignment'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(AdditionalDutyDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Additional Duty'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'additional'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'{self.object.designation} - {self.object.unit}  ({self.object.date_start})'
+    return ctx
+
+class SpecialDutyAjaxDatatableView(AjaxDatatableView):
+  model = SpecialDuty
+  title = 'Special Duty'
+  
+  initial_order = [["date_start", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'designation', 'title': 'Designation', 'foreign_field': 'designation__designation',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'unit', 'title': 'Unit', 'foreign_field': 'unit__office',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_start', 'title': 'Date start',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_end', 'title': 'Date end',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-special" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-special', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-special', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-special btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-special btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class SpecialDutyCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = SpecialDutyForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Special duty details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='assignment')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(SpecialDutyCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Special Duty'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'special'
+    ctx['options'] = get_settings()
+    return ctx
+
+class SpecialDutyUpdateView(BSModalUpdateView):
+  model = SpecialDuty
+  template_name = 'pages/personnel/form-data.html'
+  form_class = SpecialDutyForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Special duty details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='assignment')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(SpecialDutyUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Special Duty'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'special'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class SpecialDutyDeleteView(BSModalDeleteView):
+  model = SpecialDuty
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Special duty was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'assignment'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(SpecialDutyDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Special Duty'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'special'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'{self.object.designation} - {self.object.unit}  ({self.object.date_start})'
+    return ctx
+
+class PreviousAssignmentAjaxDatatableView(AjaxDatatableView):
+  model = AssignmentHistory
+  title = 'Previous Assignment'
+  
+  initial_order = [["date_start", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'designation', 'title': 'Designation', 'foreign_field': 'designation__designation',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'unit', 'title': 'Unit', 'foreign_field': 'unit__office',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_start', 'title': 'Date start',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-previous" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-previous', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-previous', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-previous btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-previous btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class PreviousAssignmentCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = PreviousAssignmentForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Previous assignment details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='assignment')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(PreviousAssignmentCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Previous Assignment'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'previous'
+    ctx['options'] = get_settings()
+    return ctx
+
+class PreviousAssignmentUpdateView(BSModalUpdateView):
+  model = AssignmentHistory
+  template_name = 'pages/personnel/form-data.html'
+  form_class = PreviousAssignmentForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Previous assignment details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='assignment')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(PreviousAssignmentUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Previous Assignment'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'previous'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class PreviousAssignmentDeleteView(BSModalDeleteView):
+  model = AssignmentHistory
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Previous assignment was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'assignment'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(PreviousAssignmentDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Previous Assignment'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'previous'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'{self.object.designation} - {self.object.unit}  ({self.object.date_start})'
+    return ctx
+
+class CivilianEducationAjaxDatatableView(AjaxDatatableView):
+  model = CivilianEducation
+  title = 'Civilian Education'
+  
+  initial_order = [["date_completed", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'course', 'title': 'Course taken', 'foreign_field': 'course__course',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'school_name', 'title': 'Name of School',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_completed', 'title': 'Date completed',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'rating', 'title': 'Rating',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'ranking', 'title': 'Ranking',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-civilianeducation" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-civilianeducation', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-civilianeducation', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-civilianeducation btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-civilianeducation btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class CivilianEducationCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = CivilianEducationForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Educational attainment details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='civilianschooling')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CivilianEducationCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Educational Attainment'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'civilianeducation'
+    ctx['options'] = get_settings()
+    return ctx
+
+class CivilianEducationUpdateView(BSModalUpdateView):
+  model = CivilianEducation
+  template_name = 'pages/personnel/form-data.html'
+  form_class = CivilianEducationForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Educational attainment details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='civilianschooling')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CivilianEducationUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Educational Attainment'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'civilianeducation'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class CivilianEducationDeleteView(BSModalDeleteView):
+  model = CivilianEducation
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Educational attainment was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'civilianschooling'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CivilianEducationDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Educational Attainment'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'civilianeducation'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'{self.object.course} ({self.object.school_name})'
+    return ctx
+
+class CivilianTrainingAjaxDatatableView(AjaxDatatableView):
+  model = CivilianTraining
+  title = 'Civilian Training'
+  
+  initial_order = [["date_completed", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'course', 'title': 'Course taken', 'foreign_field': 'course__course',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'school_name', 'title': 'Name of School',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_completed', 'title': 'Date completed',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'rating', 'title': 'Rating',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'ranking', 'title': 'Ranking',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-civiliantraining" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-civiliantraining', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-civiliantraining', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-civiliantraining btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-civiliantraining btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class CivilianTrainingCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = CivilianTrainingForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Civilian training details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='civilianschooling')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CivilianTrainingCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Civilian Training'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'civiliantraining'
+    ctx['options'] = get_settings()
+    return ctx
+
+class CivilianTrainingUpdateView(BSModalUpdateView):
+  model = CivilianTraining
+  template_name = 'pages/personnel/form-data.html'
+  form_class = CivilianTrainingForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Civilian training details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='civilianschooling')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CivilianTrainingUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Civilian Training'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'civiliantraining'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class CivilianTrainingDeleteView(BSModalDeleteView):
+  model = CivilianTraining
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Civilian training was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'civilianschooling'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CivilianTrainingDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Civilian Training'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'civiliantraining'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'{self.object.course} ({self.object.school_name})'
+    return ctx
+
+class CareerCourseAjaxDatatableView(AjaxDatatableView):
+  model = CareerCourse
+  title = 'Career Course'
+  
+  initial_order = [["date_completed", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'course', 'title': 'Course taken', 'foreign_field': 'course__course',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'school_name', 'title': 'Name of School',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_completed', 'title': 'Date completed',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-careercourse" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-careercourse', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-careercourse', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-careercourse btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-careercourse btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class CareerCourseCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = CareerCourseForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Career course details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='militaryschooling')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CareerCourseCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Career Course'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'careercourse'
+    ctx['options'] = get_settings()
+    return ctx
+
+class CareerCourseUpdateView(BSModalUpdateView):
+  model = CareerCourse
+  template_name = 'pages/personnel/form-data.html'
+  form_class = CareerCourseForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Career course details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='militaryschooling')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CareerCourseUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Career Course'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'careercourse'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class CareerCourseDeleteView(BSModalDeleteView):
+  model = CareerCourse
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Career course was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'militaryschooling'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CareerCourseDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Career Course'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'careercourse'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'{self.object.course} ({self.object.school_name})'
+    return ctx
+
+class NonCareerCourseAjaxDatatableView(AjaxDatatableView):
+  model = NonCareerCourse
+  title = 'Non-Career Course'
+  
+  initial_order = [["date_completed", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'course', 'title': 'Course taken', 'foreign_field': 'course__course',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'school_name', 'title': 'Name of School',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_completed', 'title': 'Date completed',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-noncareercourse" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-noncareercourse', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-noncareercourse', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-noncareercourse btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-noncareercourse btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class NonCareerCourseCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = NonCareerCourseForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Non-Career course details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='militaryschooling')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(NonCareerCourseCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Non-Career Course'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'noncareercourse'
+    ctx['options'] = get_settings()
+    return ctx
+
+class NonCareerCourseUpdateView(BSModalUpdateView):
+  model = NonCareerCourse
+  template_name = 'pages/personnel/form-data.html'
+  form_class = NonCareerCourseForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Non-Career course details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='militaryschooling')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(NonCareerCourseUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Non-Career Course'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'noncareercourse'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class NonCareerCourseDeleteView(BSModalDeleteView):
+  model = NonCareerCourse
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Non-Career course was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'militaryschooling'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(NonCareerCourseDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Non-Career Course'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'noncareercourse'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'{self.object.course} ({self.object.school_name})'
+    return ctx
+
+class AwardAjaxDatatableView(AjaxDatatableView):
+  model = Award
+  title = 'Awards'
+  
+  initial_order = [["date_received", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'date_received', 'title': 'Date received',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'type', 'title': 'Type of Award', 'foreign_field': 'type__type',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'achievement', 'title': 'Achievement',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'authority', 'title': 'Authority',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-award" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-award', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-award', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-award btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-award btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class AwardCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = AwardForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Award details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='award')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(AwardCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Award'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'award'
+    ctx['options'] = get_settings()
+    return ctx
+
+class AwardUpdateView(BSModalUpdateView):
+  model = Award
+  template_name = 'pages/personnel/form-data.html'
+  form_class = AwardForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Award details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='award')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(AwardUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Award'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'award'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class AwardDeleteView(BSModalDeleteView):
+  model = Award
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Award was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'award'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(AwardDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Award'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'award'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'({self.object.date_received}) - {self.object.type}'
+    return ctx
+
+class MilitaryAwardAjaxDatatableView(AjaxDatatableView):
+  model = MilitaryAward
+  title = 'Military Awards'
+  
+  initial_order = [["date_received", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'date_received', 'title': 'Date received',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'type', 'title': 'Type of Award', 'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'achievement', 'title': 'Achievement',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'authority', 'title': 'Authority',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-militaryaward" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-militaryaward', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-militaryaward', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-militaryaward btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-militaryaward btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class MilitaryAwardCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = MilitaryAwardForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Military award details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='award')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(MilitaryAwardCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Military Award'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'militaryaward'
+    ctx['options'] = get_settings()
+    return ctx
+
+class MilitaryAwardUpdateView(BSModalUpdateView):
+  model = MilitaryAward
+  template_name = 'pages/personnel/form-data.html'
+  form_class = MilitaryAwardForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Military award details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='award')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(MilitaryAwardUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Military Award'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'militaryaward'
+    ctx['options'] = get_settings()
+    return ctx
+
+class MilitaryAwardDeleteView(BSModalDeleteView):
+  model = MilitaryAward
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Military Award was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'award'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(MilitaryAwardDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Military Award'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'militaryaward'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'({self.object.date_received}) - {self.object.type}'
+    return ctx
+
+class CivilianAwardAjaxDatatableView(AjaxDatatableView):
+  model = CivilianAward
+  title = 'Civilian Awards'
+  
+  initial_order = [["date_received", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'date_received', 'title': 'Date received',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'type', 'title': 'Type of Award', 'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'achievement', 'title': 'Achievement',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'authority', 'title': 'Authority',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-civilianaward" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-civilianaward', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-civilianaward', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-civilianaward btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-civilianaward btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class CivilianAwardCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = CivilianAwardForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Civilian award details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='award')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CivilianAwardCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Civilian Award'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'civilianaward'
+    ctx['options'] = get_settings()
+    return ctx
+
+class CivilianAwardUpdateView(BSModalUpdateView):
+  model = CivilianAward
+  template_name = 'pages/personnel/form-data.html'
+  form_class = CivilianAwardForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Civilian award details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='award')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CivilianAwardUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Civilian Award'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'civilianaward'
+    ctx['options'] = get_settings()
+    return ctx
+
+class CivilianAwardDeleteView(BSModalDeleteView):
+  model = CivilianAward
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Civilian Award was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'award'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(CivilianAwardDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Civilian Award'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'civilianaward'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'({self.object.date_received}) - {self.object.type}'
+    return ctx
+
+class StatementOfServiceAjaxDatatableView(AjaxDatatableView):
+  model = StatementOfService
+  title = 'Military Service'
+  
+  initial_order = [["date_start", "desc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'category', 'title': 'Category', 'foreign_field': 'category__category', 'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'rank', 'title': 'Rank', 'foreign_field': 'rank__rank', 'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'authority', 'title': 'Authority',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_start', 'title': 'Date start',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'date_end', 'title': 'Date end',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': '<button id="create-statementofservice" class="btn btn-sm btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-personnel-professional-statementofservice', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-professional-statementofservice', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-statementofservice btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-statementofservice btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class StatementOfServiceCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = StatementOfServiceForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Military service details was successfully created.')
+    return redirect('personnel-professional', uuid=uuid, tab='statementofservice')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(StatementOfServiceCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Military Service'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'statementofservice'
+    ctx['options'] = get_settings()
+    return ctx
+
+class StatementOfServiceUpdateView(BSModalUpdateView):
+  model = StatementOfService
+  template_name = 'pages/personnel/form-data.html'
+  form_class = StatementOfServiceForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Military service details was successfully updated.')
+    return redirect('personnel-professional', uuid=uuid, tab='statementofservice')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(StatementOfServiceUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Military Service'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'statementofservice'
+    ctx['options'] = get_settings()
+    return ctx
+
+class StatementOfServiceDeleteView(BSModalDeleteView):
+  model = StatementOfService
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Military service was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-professional', kwargs={'uuid':uuid, 'tab':'statementofservice'})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(StatementOfServiceDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Military Service'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'statementofservice'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'{self.object.category} ({self.object.rank})'
+    return ctx
+
+@login_required(login_url='login')
+def dependent_view(request, uuid):
+  template = 'pages/personnel/dependent.html'
+  user = get_object_or_404(User, profile__uuid=uuid)
+  profile = Profile.objects.get(user=int(user.id))
+  context = {
+    'segment' : 'Personnel',
+    'uri' : 'personnel',
+    'modal_size' : 'md',
+    'active_nav' : 'dependent',
+    'options': get_settings(),
+    'profile' : profile,
+  }
+  return render(request, template, context)
+
+class DependentAjaxDatatableView(AjaxDatatableView):
+  model = Dependent
+  title = 'Dependent'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'relationship', 'title': 'Relationship', 'foreign_field': 'relationship__relationship',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'name', 'title': 'Name',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'contact_number', 'title': 'Contact Number',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'dob', 'title': 'Date of Birth',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'address', 'title': 'Present Address',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'landbank', 'title': 'Bank Account (LBP)',  'visible': True, 'searchable': False, 'className': 'text-center', },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': 200, },
+  ]
+  
+  def customize_row(self, row, obj):
+    row['address'] = f'{obj.address}, {obj.barangay}, {obj.municipality}, {obj.province}'
+    edit_url = reverse('update-personnel-dependent-dependent', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    delete_url = reverse('delete-personnel-dependent-dependent', kwargs={'uuid': obj.user.profile.uuid, 'pk': obj.id })
+    row['tools'] = (
+      f'<div class="btn-group">'
+      f'<a type="button" class="update-dependent btn btn-sm btn-outline-primary mb-0" href="#" data-form-url="{edit_url}"><i class="fas fa-pencil-alt"></i> Edit</a>'
+      f'<button type="button" class="delete-dependent btn btn-sm btn-danger mb-0" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+      f'</div>'
+    )
+    return
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    uuid = self.kwargs.get('uuid')
+    qs = qs.filter(user__profile__uuid=uuid)
+    return qs
+
+class DependentCreateView(BSModalCreateView):
+  template_name = 'pages/personnel/form-data.html'
+  form_class = DependentForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    user = get_object_or_404(User, profile__uuid=uuid)
+    form.instance.user = user
+    form.save()
+    messages.success(self.request, 'Dependent details was successfully created.')
+    return redirect('personnel-dependent', uuid=uuid)
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(DependentCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Dependent'
+    ctx['mode'] = 'Create'
+    ctx['form_name'] = 'dependent'
+    ctx['options'] = get_settings()
+    return ctx
+
+class DependentUpdateView(BSModalUpdateView):
+  model = Dependent
+  template_name = 'pages/personnel/form-data.html'
+  form_class = DependentForm
+  
+  def form_valid(self, form):
+    uuid = self.kwargs.get('uuid')
+    form.save()
+    messages.success(self.request, 'Dependent details was successfully updated.')
+    return redirect('personnel-dependent', uuid=uuid)
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(DependentUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Dependent'
+    ctx['mode'] = 'Update'
+    ctx['form_name'] = 'dependent'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class DependentDeleteView(BSModalDeleteView):
+  model = Dependent
+  template_name = 'pages/personnel/form-data-delete.html'
+  success_message = 'Dependent was successfully deleted.'
+  
+  def get_success_url(self):
+    uuid = self.kwargs.get('uuid')
+    return reverse('personnel-dependent', kwargs={'uuid':uuid})
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(DependentDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Dependent'
+    ctx['mode'] = 'Delete'
+    ctx['form_name'] = 'dependent'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f'{self.object.name} ({self.object.relationship})'
     return ctx
 
 class RegionAutocomplete(autocomplete.Select2QuerySetView):
@@ -416,14 +1626,38 @@ class RegionAutocomplete(autocomplete.Select2QuerySetView):
     if not self.request.user.is_authenticated:
       return Region.objects.none()
     qs = Region.objects.all()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
     return qs
 
-class POBProvinceAutocomplete(autocomplete.Select2QuerySetView):
+class ProvinceAutocomplete(autocomplete.Select2QuerySetView):
   def get_queryset(self):
     if not self.request.user.is_authenticated:
       return Province.objects.none()
-    pob_region = self.forwarded.get('pob_region', None)
-    qs = Region.objects.filter(id=pob_region).all() if pob_region else Province.objects.none()
+    region = self.forwarded.get('region', None)
+    qs = Province.objects.filter(region_id=int(region)).all() if region else Province.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
+    return qs
+
+class MunicipalityAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Municipality.objects.none()
+    province = self.forwarded.get('province', None)
+    qs = Municipality.objects.filter(province_id=int(province)).all() if province else Municipality.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
+    return qs
+
+class BarangayAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Barangay.objects.none()
+    municipality = self.forwarded.get('municipality', None)
+    qs = Barangay.objects.filter(municipality_id=int(municipality)).all() if municipality else Barangay.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
     return qs
 
 class POBProvinceAutocomplete(autocomplete.Select2QuerySetView):
@@ -432,6 +1666,8 @@ class POBProvinceAutocomplete(autocomplete.Select2QuerySetView):
       return Province.objects.none()
     pob_region = self.forwarded.get('pob_region', None)
     qs = Province.objects.filter(region_id=int(pob_region)).all() if pob_region else Province.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
     return qs
 
 class POBMunicipalityAutocomplete(autocomplete.Select2QuerySetView):
@@ -440,6 +1676,8 @@ class POBMunicipalityAutocomplete(autocomplete.Select2QuerySetView):
       return Municipality.objects.none()
     pob_province = self.forwarded.get('pob_province', None)
     qs = Municipality.objects.filter(province_id=int(pob_province)).all() if pob_province else Municipality.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
     return qs
 
 class POBBarangayAutocomplete(autocomplete.Select2QuerySetView):
@@ -448,8 +1686,37 @@ class POBBarangayAutocomplete(autocomplete.Select2QuerySetView):
       return Barangay.objects.none()
     pob_municipality = self.forwarded.get('pob_municipality', None)
     qs = Barangay.objects.filter(municipality_id=int(pob_municipality)).all() if pob_municipality else Barangay.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
     return qs
 
+class DesignationAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Designation.objects.none()
+    qs = Designation.objects.all()
+    if self.q:
+      qs = qs.filter(designation__icontains=self.q)
+    return qs
+
+class CourseAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Course.objects.none()
+    qs = Course.objects.all()
+    if self.q:
+      qs = qs.filter(course__icontains=self.q)
+    return qs
+  
+class AwardTypeAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return AwardType.objects.none()
+    qs = AwardType.objects.all()
+    if self.q:
+      qs = qs.filter(type__icontains=self.q)
+    return qs
+  
 # User Management
 @login_required(login_url='login')
 @allowed_users(allowed_roles=['System Administrator'])
@@ -679,3 +1946,32 @@ class RankDeleteView(BSModalDeleteView):
     ctx['options'] = get_settings()
     ctx['object_name'] = self.object.rank
     return ctx
+
+def generate_soi(request, uuid):
+  template = 'pages/soi.html'
+  user = get_object_or_404(User, profile__uuid=uuid)
+  profile = Profile.objects.get(user=int(user.id))
+  context = {
+    'user' : user,
+    'profile' : profile,
+    'segment' : 'SOI',
+    'options': get_settings(),
+    'request': request,
+  }
+  
+  html_string = render_to_string(template, context, request=request)
+  html = HTML(string=html_string, base_url=request.build_absolute_uri())
+  result = html.write_pdf()
+
+  # Creating http response
+  response = HttpResponse(content_type='application/pdf;')
+  response['Content-Disposition'] = 'inline; filename=soi.pdf'
+  response['Content-Transfer-Encoding'] = 'binary'
+  with tempfile.NamedTemporaryFile(delete=True) as output:
+    output.write(result)
+    output.flush()
+    output.seek(0)
+    # output = open(output.name, 'rb')
+    response.write(output.read())
+
+  return response

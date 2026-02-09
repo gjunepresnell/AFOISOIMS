@@ -69,7 +69,7 @@ wheels/
 *.spec 
 /media/attachments/*
 /media/images/*
-/media/logo/*
+# /media/logo/*
 /media/pictures/*
 
 # Installer logs 

@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     'ph_geography',
     'phonenumber_field',
     'ajax_select',
+    'xhtml2pdf',
 ]
 
 

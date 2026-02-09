@@ -1,0 +1,134 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block content %}
+  {% for message in messages %}
+    {% if message.tags == 'error' %}
+    <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
+    {% else %}
+    <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
+    {% endif %}
+  {% endfor %}
+  <div class="container-fluid py-2">
+    <div class="row">
+      <div class="ms-3">
+        <h3 class="mb-0 h4 font-weight-bolder">{{ segment|title }} <small class="font-weight-normal h5 ms-1">Update</small></h3>
+      </div>
+    </div>
+    {% include "pages/personnel/nav.html" %}    
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header border py-1 bg-light justify-content-between d-flex align-items-center">
+            <h5 class="my-0">20. Dependents/Beneficiaries</h5>
+            <div class="btn-group float-end tbl-toolbar">
+              <button id="create-dependent" class="btn btn-primary mb-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive p-0">
+              <table class="table align-items-center mb-0" id="tbl_dependent">
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" tabindex="-1" role="dialog" id="modal">
+      <div class="modal-dialog modal-{{modal_size}}" role="document">
+        <div class="modal-content"></div>
+      </div>
+    </div>
+    {% include "includes/footer.html" %}
+  </div>
+{% endblock content %}
+
+{% block extra_js %}  
+<script>
+  $(document).ready(function() {
+    $.each($('[name="message[]"]'), function () {
+      Toast.fire({
+        icon: $(this).data('tags'),
+        title: $(this).val(),
+      });
+    })
+
+    $('.select2').select2({
+      placeholder: "Choose from the list",
+      allowClear: true,
+    });
+
+    const tables = ['dependent',];
+    
+    for (let i = 0; i < tables.length; i++) {
+      const tbl = tables[i];
+      $("#create-"+tbl).modalForm({ formURL: tbl+"/create/" });
+      $('#tbl_'+tbl).on('initComplete', function (event, table) {
+      });
+      $('#tbl_'+tbl).on('draw.dt', function(table, settings) {
+        $(".update-"+tbl).each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url") });
+        });
+
+        $(".delete-"+tbl).each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+        });
+      });
+
+      $(document).on('submit', '#form-'+tbl, function (e) {
+        e.preventDefault();
+        const form = this;
+
+        Swal.fire({
+          title: 'Are you sure?',
+          text: 'Would you like to proceed?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, Proceed!',
+          cancelButtonText: 'No, cancel!',
+          reverseButtons: true
+        }).then((result) => {
+          if (result.isConfirmed) {
+            form.submit();
+          }
+        });
+      });
+    }
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_dependent'),
+      "{% url 'personnel-dependent-dependent' uuid=profile.uuid %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+        info: false,
+        lengthChange: false,
+        searching: false,
+        paging: false,
+      }, {},
+    );
+
+    $(document).on('submit', '#form-data', function (e) {
+      e.preventDefault();
+      const form = this;
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'Would you like to proceed?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Proceed!',
+        cancelButtonText: 'No, cancel!',
+        reverseButtons: true
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+  
+</script>
+{% endblock extra_js %}

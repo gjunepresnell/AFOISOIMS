@@ -15,6 +15,6 @@
     <a class="nav-link{% if active_nav == 'dependent'%} active bg-primary text-white" aria-current="page{% endif %}" href="{% url 'personnel-dependent' profile.uuid %}">Dependents' & Beneficiaries' Information</a>
   </li>
   <li class="nav-item">
-    <a class="nav-link" href="#">Personal Details/Characteristics</a>
+    <a class="nav-link{% if active_nav == 'characteristics'%} active bg-primary text-white" aria-current="page{% endif %}" href="{% url 'personnel-characteristics' profile.uuid %}">Personal Details/Characteristics</a>
   </li>
 </ul>

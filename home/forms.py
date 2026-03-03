@@ -247,7 +247,7 @@ class PreviousAssignmentForm(BSModalModelForm):
 class DependentForm(BSModalModelForm):
   relationship = forms.ModelChoiceField(queryset=Relationship.objects.all(), label="Relationship", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
   name = forms.CharField(label='Name', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
-  contact_number = forms.CharField(label='Contac Number', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  contact_number = forms.CharField(label='Contact Number', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
   dob = forms.DateField(label='Date of Birth', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)  
   region = forms.ModelChoiceField(queryset=Region.objects.all(), label="Region (Address)", widget=autocomplete.ModelSelect2(url='region-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
   province = forms.ModelChoiceField(queryset=Province.objects.all(), label="Province (Address)", widget=autocomplete.ModelSelect2(url='province-autocomplete', forward=['region'], attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)
@@ -274,6 +274,52 @@ class SpouseForm(forms.ModelForm):
   class Meta:
     model = Spouse
     fields = ['name', 'contact_number', 'dob', 'pob_region', 'pob_province', 'pob_municipality', 'pob_barangay', 'pob_address', 'date_marriage', ]
+
+class EmergencyPersonForm(forms.ModelForm):
+  name = forms.CharField(label='Name', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)  
+  relationship = forms.ModelChoiceField(queryset=Relationship.objects.all(), label="Relationship", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  number = forms.CharField(label='Contact Number', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  email = forms.EmailField(label='Email Address', max_length=254, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  region = forms.ModelChoiceField(queryset=Region.objects.all(), label="Region", widget=autocomplete.ModelSelect2(url='region-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  province = forms.ModelChoiceField(queryset=Province.objects.all(), label="Province", widget=autocomplete.ModelSelect2(url='province-autocomplete', forward=['region'], attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  municipality = forms.ModelChoiceField(queryset=Municipality.objects.all(), label="Municipality", widget=autocomplete.ModelSelect2(url='municipality-autocomplete', forward=['province'], attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  barangay = forms.ModelChoiceField(queryset=Barangay.objects.all(), label="Barangay", widget=autocomplete.ModelSelect2(url='barangay-autocomplete', forward=['municipality'], attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  address = forms.CharField(label='House Nr, Street', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  zip_code = forms.CharField(label='Zip Code', max_length=4, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  
+  class Meta:
+    model = EmergencyPerson
+    fields = ['name', 'relationship', 'number', 'email', 'region', 'province', 'municipality', 'barangay', 'address', 'zip_code', ]
+
+class CharacteristicForm(forms.ModelForm):
+  SEX_CHOICES = (
+    ('', '-- S E L E C T --'),
+    ('Male', 'Male'),
+    ('Female', 'Female'),
+  )
+  sex = forms.ChoiceField(label='Sex', choices=SEX_CHOICES, widget=forms.Select(attrs={'class': 'form-control form-control-lg select2', 'style': 'width:100%;',}), required=True)
+  religion = forms.ModelChoiceField(queryset=Religion.objects.all(), label="Religion", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  build = forms.ModelChoiceField(queryset=Build.objects.all(), label="Build", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  blood_type = forms.ModelChoiceField(queryset=BloodType.objects.all(), label="Blood Type", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  hair_color = forms.ModelChoiceField(queryset=HairColor.objects.all(), label="Hair Color", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  eyes_color = forms.ModelChoiceField(queryset=EyesColor.objects.all(), label="Eyes Color", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  complexion = forms.ModelChoiceField(queryset=Complexion.objects.all(), label="Complexion", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  marks = forms.CharField(label='Distinguishing marks/features', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  height = forms.DecimalField(label='Height (cm)', max_digits=5, decimal_places=2, widget=forms.NumberInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  weight = forms.DecimalField(label='Weight (kg)', max_digits=5, decimal_places=2, widget=forms.NumberInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  tarrif_size = forms.ModelChoiceField(queryset=TarrifSize.objects.all(), label="Tarrif Size", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  shoe_size = forms.ModelChoiceField(queryset=ShoeSize.objects.all(), label="Shoe Size", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  headgear = forms.ModelChoiceField(queryset=Headgear.objects.all(), label="Headgear", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  athletic_uniform = forms.ModelChoiceField(queryset=AthleticUniform.objects.all(), label="Athletic Uniform", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  gou = forms.ModelChoiceField(queryset=GOU.objects.all(), label="GOU", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  bdu = forms.ModelChoiceField(queryset=BDU.objects.all(), label="BDU", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  philhealth = forms.CharField(label='PhilHealth number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  tin = forms.CharField(label='Tax Identification Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  gsis = forms.CharField(label='GSIS BP number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  
+  class Meta:
+    model = Characteristic
+    fields = ['sex', 'religion', 'build', 'blood_type', 'hair_color', 'eyes_color', 'complexion', 'marks', 'height', 'weight', 'tarrif_size', 'shoe_size', 'headgear', 'athletic_uniform', 'gou', 'bdu', 'philhealth', 'tin', 'gsis', ]
 
 class CivilianEducationForm(BSModalModelForm):
   course = forms.ModelChoiceField(queryset=Course.objects.all(), label="Course taken", widget=autocomplete.ModelSelect2(url='course-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md dal-select2', 'style': 'width:100%;', }), required=True)

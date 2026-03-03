@@ -34,6 +34,83 @@
         </div>
       </div>
     </div>
+    <form method="post" action="" id="form-data" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ maritalForm.media }}
+      {{ spouseForm.media }}
+      {{ emergencyPersonForm.media }}
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header border py-1 bg-light justify-content-between d-flex align-items-center">
+              <h5 class="my-0">21. Marital Status</h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-lg-4 col-md-6">
+                  <div class="form-group mb-1{% if maritalForm.marital_status.errors %} invalid{% endif %}">
+                    <label for="{{ maritalForm.marital_status.id_for_label }}" class="mb-0{% if maritalForm.marital_status.field.required %} required{% endif %}">{{ maritalForm.marital_status.label }}</label>
+                    {{ maritalForm.marital_status }}
+                    {% for error in maritalForm.marital_status.errors %}
+                    <p class="help-block">{{ error }}</p>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header border py-1 bg-light justify-content-between d-flex align-items-center">
+              <h5 class="my-0">22. Spouse Information</h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                {% for field in spouseForm %}
+                <div class="col-lg-4 col-md-6">
+                  <div class="form-group mb-1{% if field.errors %} invalid{% endif %}">
+                    <label for="{{ field.id_for_label }}" class="mb-0{% if field.field.required %} required{% endif %}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                    <p class="help-block">{{ error }}</p>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header border py-1 bg-light justify-content-between d-flex align-items-center">
+              <h5 class="my-0">23. Person to Contact / Next of Kin</h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                {% for field in emergencyPersonForm %}
+                <div class="col-lg-4 col-md-6">
+                  <div class="form-group mb-1{% if field.errors %} invalid{% endif %}">
+                    <label for="{{ field.id_for_label }}" class="mb-0{% if field.field.required %} required{% endif %}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                    <p class="help-block">{{ error }}</p>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary mt-2">{{ mode|title }}</button>
+    </form>
     <div class="modal fade" tabindex="-1" role="dialog" id="modal">
       <div class="modal-dialog modal-{{modal_size}}" role="document">
         <div class="modal-content"></div>

@@ -1517,6 +1517,26 @@ def dependent_view(request, uuid):
   template = 'pages/personnel/dependent.html'
   user = get_object_or_404(User, profile__uuid=uuid)
   profile = Profile.objects.get(user=int(user.id))
+  maritalForm = ProfileDependentForm(instance=profile)
+  spouse = Spouse.objects.filter(user=user).first()
+  spouseForm = SpouseForm(instance=spouse)
+  emergency_person = EmergencyPerson.objects.filter(user=user).first()
+  emergencyPersonForm = EmergencyPersonForm(instance=emergency_person)
+  
+  if request.method == 'POST':
+    maritalForm = ProfileDependentForm(request.POST, instance=profile)
+    spouseForm = SpouseForm(request.POST, instance=spouse)
+    emergencyPersonForm = EmergencyPersonForm(request.POST, instance=emergency_person)
+    
+    if maritalForm.is_valid() and spouseForm.is_valid() and emergencyPersonForm.is_valid():
+      if not is_ajax(request.META):
+        maritalForm.save()
+        spouseForm.save()
+        emergencyPersonForm.save()
+      messages.success(request, 'Dependents\' and beneficiaries\' details were successfully updated!')
+      return redirect('personnel-dependent', uuid=uuid )
+    else:
+      messages.error(request, 'Please correct the error.')
   context = {
     'segment' : 'Personnel',
     'uri' : 'personnel',
@@ -1524,6 +1544,10 @@ def dependent_view(request, uuid):
     'active_nav' : 'dependent',
     'options': get_settings(),
     'profile' : profile,
+    'maritalForm' : maritalForm,
+    'spouseForm' : spouseForm,
+    'emergencyPersonForm' : emergencyPersonForm,
+    'mode' : 'Update',
   }
   return render(request, template, context)
 
@@ -1621,6 +1645,35 @@ class DependentDeleteView(BSModalDeleteView):
     ctx['object_name'] = f'{self.object.name} ({self.object.relationship})'
     return ctx
 
+@login_required(login_url='login')
+def characteristics_view(request, uuid):
+  template = 'pages/personnel/characteristics.html'
+  user = get_object_or_404(User, profile__uuid=uuid)
+  profile = Profile.objects.get(user=int(user.id))
+  characteristic = Characteristic.objects.filter(user=user).first()
+  characteristicForm = CharacteristicForm(instance=characteristic)
+  
+  if request.method == 'POST':
+    characteristicForm = CharacteristicForm(request.POST, instance=characteristic)    
+    if characteristicForm.is_valid():
+      if not is_ajax(request.META):
+        characteristicForm.save()
+      messages.success(request, 'Personal details/characteristics were successfully updated!')
+      return redirect('personnel-characteristics', uuid=uuid )
+    else:
+      messages.error(request, 'Please correct the error.')
+  context = {
+    'segment' : 'Personnel',
+    'uri' : 'personnel',
+    'modal_size' : 'md',
+    'active_nav' : 'characteristics',
+    'options': get_settings(),
+    'profile' : profile,
+    'characteristicForm' : characteristicForm,
+    'mode' : 'Update',
+  }
+  return render(request, template, context)
+
 class RegionAutocomplete(autocomplete.Select2QuerySetView):
   def get_queryset(self):
     if not self.request.user.is_authenticated:
@@ -1686,6 +1739,96 @@ class POBBarangayAutocomplete(autocomplete.Select2QuerySetView):
       return Barangay.objects.none()
     pob_municipality = self.forwarded.get('pob_municipality', None)
     qs = Barangay.objects.filter(municipality_id=int(pob_municipality)).all() if pob_municipality else Barangay.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
+    return qs
+
+class PermanentProvinceAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Province.objects.none()
+    permanent_region = self.forwarded.get('permanent_region', None)
+    qs = Province.objects.filter(region_id=int(permanent_region)).all() if permanent_region else Province.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
+    return qs
+
+class PermanentMunicipalityAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Municipality.objects.none()
+    permanent_province = self.forwarded.get('permanent_province', None)
+    qs = Municipality.objects.filter(province_id=int(permanent_province)).all() if permanent_province else Municipality.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
+    return qs
+
+class PermanentBarangayAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Barangay.objects.none()
+    permanent_municipality = self.forwarded.get('permanent_municipality', None)
+    qs = Barangay.objects.filter(municipality_id=int(permanent_municipality)).all() if permanent_municipality else Barangay.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
+    return qs
+
+class PresentProvinceAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Province.objects.none()
+    present_region = self.forwarded.get('present_region', None)
+    qs = Province.objects.filter(region_id=int(present_region)).all() if present_region else Province.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
+    return qs
+
+class PresentMunicipalityAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Municipality.objects.none()
+    present_province = self.forwarded.get('present_province', None)
+    qs = Municipality.objects.filter(province_id=int(present_province)).all() if present_province else Municipality.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
+    return qs
+
+class PresentBarangayAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Barangay.objects.none()
+    present_municipality = self.forwarded.get('present_municipality', None)
+    qs = Barangay.objects.filter(municipality_id=int(present_municipality)).all() if present_municipality else Barangay.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
+    return qs
+
+class OfficeProvinceAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Province.objects.none()
+    office_region = self.forwarded.get('office_region', None)
+    qs = Province.objects.filter(region_id=int(office_region)).all() if office_region else Province.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
+    return qs
+
+class OfficeMunicipalityAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Municipality.objects.none()
+    office_province = self.forwarded.get('office_province', None)
+    qs = Municipality.objects.filter(province_id=int(office_province)).all() if office_province else Municipality.objects.none()
+    if self.q:
+      qs = qs.filter(name__icontains=self.q)
+    return qs
+
+class OfficeBarangayAutocomplete(autocomplete.Select2QuerySetView):
+  def get_queryset(self):
+    if not self.request.user.is_authenticated:
+      return Barangay.objects.none()
+    office_municipality = self.forwarded.get('office_municipality', None)
+    qs = Barangay.objects.filter(municipality_id=int(office_municipality)).all() if office_municipality else Barangay.objects.none()
     if self.q:
       qs = qs.filter(name__icontains=self.q)
     return qs

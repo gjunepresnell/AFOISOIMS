@@ -92,6 +92,8 @@ urlpatterns = [
   path('personnel/dependent/<str:uuid>/dependent/update/<int:pk>', login_required(views.DependentUpdateView.as_view()), name="update-personnel-dependent-dependent"),
   path('personnel/dependent/<str:uuid>/dependent/delete/<int:pk>', login_required(views.DependentDeleteView.as_view()), name="delete-personnel-dependent-dependent"),
   
+  path('personnel/characteristics/<str:uuid>/', views.characteristics_view, name="personnel-characteristics"),
+  
   path('users/', views.users_view, name="users"),
   path('users/all/', login_required(views.UserAjaxDatatableView.as_view()), name="view-users"),
   path('users/create/', views.create_user, name="create-user"),
@@ -113,6 +115,15 @@ urlpatterns = [
   path('pob_province-autocomplete/', login_required(views.POBProvinceAutocomplete.as_view()), name='pob_province-autocomplete'),
   path('pob_municipality-autocomplete/', login_required(views.POBMunicipalityAutocomplete.as_view()), name='pob_municipality-autocomplete'),
   path('pob_barangay-autocomplete/', login_required(views.POBBarangayAutocomplete.as_view()), name='pob_barangay-autocomplete'),
+  path('permanent_province-autocomplete/', login_required(views.PermanentProvinceAutocomplete.as_view()), name='permanent_province-autocomplete'),
+  path('permanent_municipality-autocomplete/', login_required(views.PermanentMunicipalityAutocomplete.as_view()), name='permanent_municipality-autocomplete'),
+  path('permanent_barangay-autocomplete/', login_required(views.PermanentBarangayAutocomplete.as_view()), name='permanent_barangay-autocomplete'),
+  path('present_province-autocomplete/', login_required(views.PresentProvinceAutocomplete.as_view()), name='present_province-autocomplete'),
+  path('present_municipality-autocomplete/', login_required(views.PresentMunicipalityAutocomplete.as_view()), name='present_municipality-autocomplete'),
+  path('present_barangay-autocomplete/', login_required(views.PresentBarangayAutocomplete.as_view()), name='present_barangay-autocomplete'),
+  path('office_province-autocomplete/', login_required(views.OfficeProvinceAutocomplete.as_view()), name='office_province-autocomplete'),
+  path('office_municipality-autocomplete/', login_required(views.OfficeMunicipalityAutocomplete.as_view()), name='office_municipality-autocomplete'),
+  path('office_barangay-autocomplete/', login_required(views.OfficeBarangayAutocomplete.as_view()), name='office_barangay-autocomplete'),
   path('course-autocomplete/', login_required(views.CourseAutocomplete.as_view()), name='course-autocomplete'),
   path('award-type-autocomplete/', login_required(views.AwardTypeAutocomplete.as_view()), name='award-type-autocomplete'),
   

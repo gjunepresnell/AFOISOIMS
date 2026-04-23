@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('home', '0003_alter_fos_options_remove_profile_athletic_uniform_and_more'),
-        ('ph_geography', '0002_alter_barangay_id_alter_barangay_is_urban_and_more'),
+        ('ph_geography', '0001_initial'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

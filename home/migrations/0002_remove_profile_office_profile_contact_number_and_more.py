@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('home', '0001_initial'),
-        ('ph_geography', '0002_alter_barangay_id_alter_barangay_is_urban_and_more'),
+        ('ph_geography', '0001_initial'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

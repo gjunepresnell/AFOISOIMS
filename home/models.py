@@ -381,6 +381,7 @@ class ServiceCategory(CommonInfo):
     verbose_name_plural = "Service Categories"
     ordering = ('created_at', )
 
+
 class Profile(CommonInfo):
   uuid = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   rank = models.ForeignKey(Rank, verbose_name='Rank', default=None, null=True, blank=True, related_name='profile_rank', on_delete=models.RESTRICT, )

@@ -100,6 +100,7 @@ urlpatterns = [
   path('users/update/<str:uuid>/', views.update_user, name="update-user"),
   path('users/change-password/<str:uuid>/', views.change_password_user, name="change-password-user"),
   path('users/delete/<int:pk>/', login_required(views.UserDeleteView.as_view()), name="delete-user"),
+  path('users/upload/', login_required(views.upload_profiles), name="upload-profiles"),
   path('ranks/', views.ranks_view, name="ranks"),
   path('ranks/all/', login_required(views.RankAjaxDatatableView.as_view()), name="view-ranks"),  
   path('ranks/create/', login_required(views.RankCreateView.as_view()), name="create-rank"),

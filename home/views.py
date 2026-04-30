@@ -2118,3 +2118,117 @@ def generate_soi(request, uuid):
     response.write(output.read())
 
   return response
+
+@login_required(login_url='login')
+@allowed_users(allowed_roles=['System Administrator'])
+def upload_profiles(request):
+  template = 'pages/users/upload-profiles.html'
+  form = UploadProfilesForm()
+
+  if request.method == 'POST':
+    form = UploadProfilesForm(request.POST, request.FILES)
+    if form.is_valid():
+      excel_file = request.FILES['file']
+      if not excel_file.name.endswith('.xlsx'):
+        messages.error(request, 'Invalid file type. Please upload a .xlsx file.')
+      else:
+        try:
+          import openpyxl
+          wb = openpyxl.load_workbook(excel_file)
+          ws = wb.active
+
+          headers = [str(cell.value).strip() if cell.value is not None else '' for cell in ws[1]]
+
+          created_count = 0
+          skipped_count = 0
+          error_rows = []
+
+          for row_num, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+            row_data = dict(zip(headers, row))
+
+            first_name = str(row_data.get('first_name', '') or '').strip()
+            last_name  = str(row_data.get('last_name',  '') or '').strip()
+            email      = str(row_data.get('email',      '') or '').strip()
+
+            if not first_name or not last_name or not email:
+              error_rows.append(f'Row {row_num}: Missing required field(s) — first_name, last_name, email.')
+              continue
+
+            if User.objects.filter(email=email).exists():
+              skipped_count += 1
+              continue
+
+            try:
+              username = generate_unique_username(first_name, last_name)
+              password = generate_random_password()
+              user = User.objects.create_user(
+                username=username,
+                email=email,
+                password=password,
+                first_name=first_name,
+                last_name=last_name,
+              )
+
+              # Profile is auto-created by signal; update optional fields
+              profile = Profile.objects.get(user=user)
+
+              profile.middle_name = str(row_data.get('middle_name', '') or '').strip() or None
+              profile.ext_name    = str(row_data.get('ext_name',    '') or '').strip() or None
+              profile.afpsn       = str(row_data.get('afpsn',       '') or '').strip() or None
+
+              rank_val = str(row_data.get('rank', '') or '').strip()
+              if rank_val:
+                try:
+                  profile.rank = Rank.objects.get(rank=rank_val)
+                except Rank.DoesNotExist:
+                  pass
+
+              bos_val = str(row_data.get('bos', '') or '').strip()
+              if bos_val:
+                try:
+                  profile.bos = BOS.objects.get(bos=bos_val)
+                except BOS.DoesNotExist:
+                  pass
+
+              office_val = str(row_data.get('office', '') or '').strip()
+              if office_val:
+                try:
+                  profile.office = Office.objects.get(office=office_val)
+                except Office.DoesNotExist:
+                  pass
+
+              role_val = str(row_data.get('role', '') or '').strip()
+              if role_val:
+                try:
+                  profile.role = Role.objects.get(role=role_val)
+                except Role.DoesNotExist:
+                  profile.role = Role.objects.get(role='Personnel')
+              else:
+                profile.role = Role.objects.get(role='Personnel')
+
+              profile.updated_by = request.user
+              profile.save()
+              created_count += 1
+
+            except Exception as e:
+              error_rows.append(f'Row {row_num}: {str(e)}')
+              continue
+
+          if created_count:
+            messages.success(request, f'{created_count} profile(s) successfully created.')
+          if skipped_count:
+            messages.warning(request, f'{skipped_count} row(s) skipped — email already exists.')
+          for err in error_rows:
+            messages.error(request, err)
+
+          return redirect('upload-profiles')
+
+        except Exception as e:
+          messages.error(request, f'Error processing file: {str(e)}')
+
+  context = {
+    'options': get_settings(),
+    'form': form,
+    'segment': 'Users',
+  }
+  return render(request, template, context)

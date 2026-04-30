@@ -168,7 +168,7 @@ class ProfilePrimaryForm(forms.ModelForm):
   fos = forms.ModelChoiceField(queryset=FOS.objects.all(), label="FOS/MOS", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=False)
   bos = forms.ModelChoiceField(queryset=BOS.objects.all(), label="Branch of Service", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
   status = forms.ModelChoiceField(queryset=Status.objects.all(), label="Status", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
-  contact_number = forms.CharField(label='Contac Number', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  contact_number = forms.CharField(label='Contact Number', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
   dob = forms.DateField(label='Date of Birth', widget=forms.widgets.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=True)
   pob_region = forms.ModelChoiceField(queryset=Region.objects.all(), label="Region (Place of Birth)", widget=autocomplete.ModelSelect2(url='region-autocomplete', attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   pob_province = forms.ModelChoiceField(queryset=Province.objects.all(), label="Province (Place of Birth)", widget=autocomplete.ModelSelect2(url='pob_province-autocomplete', forward=['pob_region'], attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
@@ -401,3 +401,12 @@ class StatementOfServiceForm(BSModalModelForm):
   class Meta:
     model = StatementOfService
     fields = ['category', 'rank', 'authority', 'date_start', 'date_end']
+
+class UploadProfilesForm(forms.Form):
+  file = forms.FileField(
+    label='Excel File (.xlsx)',
+    widget=forms.ClearableFileInput(attrs={
+      'class': 'form-control form-control-sm border border-radius-md',
+      'accept': '.xlsx',
+    }),
+  )

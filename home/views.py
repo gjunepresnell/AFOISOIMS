@@ -2206,6 +2206,116 @@ def upload_profiles(request):
               else:
                 profile.role = Role.objects.get(role='Personnel')
 
+              # Helper to parse date values from Excel (datetime objects or strings)
+              def parse_excel_date(val):
+                if not val:
+                  return None
+                if hasattr(val, 'date'):
+                  return val.date()
+                if hasattr(val, 'year'):
+                  return val
+                from django.utils.dateparse import parse_date as _parse_date
+                return _parse_date(str(val).strip())
+
+              # Plain text / char fields
+              contact_val = str(row_data.get('contact_number', '') or '').strip()
+              if contact_val:
+                profile.contact_number = contact_val
+
+              pob_address_val = str(row_data.get('pob_address', '') or '').strip()
+              if pob_address_val:
+                profile.pob_address = pob_address_val
+
+              pob_zip_val = str(row_data.get('pob_zip_code', '') or '').strip()
+              if pob_zip_val:
+                profile.pob_zip_code = pob_zip_val
+
+              # Date fields
+              dob_val = row_data.get('dob')
+              if dob_val:
+                profile.dob = parse_excel_date(dob_val)
+
+              date_entered_val = row_data.get('date_entered')
+              if date_entered_val:
+                profile.date_entered = parse_excel_date(date_entered_val)
+
+              doc_val = row_data.get('doc')
+              if doc_val:
+                profile.doc = parse_excel_date(doc_val)
+
+              docr_val = row_data.get('docr')
+              if docr_val:
+                profile.docr = parse_excel_date(docr_val)
+
+              dolp_val = row_data.get('dolp')
+              if dolp_val:
+                profile.dolp = parse_excel_date(dolp_val)
+
+              # ForeignKey — simple name lookups
+              fos_val = str(row_data.get('fos', '') or '').strip()
+              if fos_val:
+                try:
+                  profile.fos = FOS.objects.get(fos=fos_val)
+                except FOS.DoesNotExist:
+                  pass
+
+              status_val = str(row_data.get('status', '') or '').strip()
+              if status_val:
+                try:
+                  profile.status = Status.objects.get(status=status_val)
+                except Status.DoesNotExist:
+                  pass
+
+              ethnicity_val = str(row_data.get('ethnicity', '') or '').strip()
+              if ethnicity_val:
+                try:
+                  profile.ethnicity = Ethnicity.objects.get(ethnicity=ethnicity_val)
+                except Ethnicity.DoesNotExist:
+                  pass
+
+              source_val = str(row_data.get('source', '') or '').strip()
+              if source_val:
+                try:
+                  profile.source = Source.objects.get(source=source_val)
+                except Source.DoesNotExist:
+                  pass
+
+              marital_val = str(row_data.get('marital_status', '') or '').strip()
+              if marital_val:
+                try:
+                  profile.marital_status = MaritalStatus.objects.get(marital_status=marital_val)
+                except MaritalStatus.DoesNotExist:
+                  pass
+
+              # Geography — Place of Birth
+              pob_region_val = str(row_data.get('pob_region', '') or '').strip()
+              if pob_region_val:
+                try:
+                  profile.pob_region = Region.objects.get(name=pob_region_val)
+                except Region.DoesNotExist:
+                  pass
+
+              pob_province_val = str(row_data.get('pob_province', '') or '').strip()
+              if pob_province_val:
+                try:
+                  profile.pob_province = Province.objects.get(name=pob_province_val)
+                except Province.DoesNotExist:
+                  pass
+
+              pob_municipality_val = str(row_data.get('pob_municipality', '') or '').strip()
+              if pob_municipality_val:
+                try:
+                  profile.pob_municipality = Municipality.objects.get(name=pob_municipality_val)
+                except Municipality.DoesNotExist:
+                  pass
+
+              pob_barangay_val = str(row_data.get('pob_barangay', '') or '').strip()
+              if pob_barangay_val:
+                try:
+                  profile.pob_barangay = Barangay.objects.get(name=pob_barangay_val)
+                except Barangay.DoesNotExist:
+                  pass
+
               profile.updated_by = request.user
               profile.save()
               created_count += 1

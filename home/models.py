@@ -488,6 +488,78 @@ class Profile(CommonInfo):
   @property
   def get_ape(self):
     return APE.objects.filter(user=self.user).all()
+
+  @property
+  def get_pft(self):
+    return PFT.objects.filter(user=self.user).all()
+
+  @property
+  def get_duty_assignment(self):
+    return DutyAssignment.objects.filter(user=self.user).all()
+
+  @property
+  def get_additional_duty(self):
+    return AdditionalDuty.objects.filter(user=self.user).all()
+
+  @property
+  def get_special_duty(self):
+    return SpecialDuty.objects.filter(user=self.user).all()
+
+  @property
+  def get_previous_assignments(self):
+    return AssignmentHistory.objects.filter(user=self.user).all()
+
+  @property
+  def get_civilian_education(self):
+    return CivilianEducation.objects.filter(user=self.user).all()
+
+  @property
+  def get_civilian_training(self):
+    return CivilianTraining.objects.filter(user=self.user).all()
+
+  @property
+  def get_career_course(self):
+    return CareerCourse.objects.filter(user=self.user).all()
+
+  @property
+  def get_noncareer_course(self):
+    return NonCareerCourse.objects.filter(user=self.user).all()
+
+  @property
+  def get_awards(self):
+    return Award.objects.filter(user=self.user).all()
+
+  @property
+  def get_military_awards(self):
+    return MilitaryAward.objects.filter(user=self.user).all()
+
+  @property
+  def get_civilian_awards(self):
+    return CivilianAward.objects.filter(user=self.user).all()
+
+  @property
+  def get_statement_of_service(self):
+    return StatementOfService.objects.filter(user=self.user).all()
+
+  @property
+  def get_dependents(self):
+    return Dependent.objects.filter(user=self.user).all()
+
+  @property
+  def get_beneficiaries(self):
+    return Beneficiary.objects.filter(user=self.user).all()
+
+  @property
+  def get_spouse(self):
+    return Spouse.objects.filter(user=self.user).all()
+
+  @property
+  def get_next_of_kin(self):
+    return EmergencyPerson.objects.filter(user=self.user).all()
+
+  
+  
+    
   
   class Meta:
     verbose_name        = "Profile"

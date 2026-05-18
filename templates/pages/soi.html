@@ -204,7 +204,7 @@
     </table>
     <table class="table table-borderless w-100 text-center f-arial mb-0">
       <tr class="">
-        <td class="py-2 text-left">14. APE1</td>
+        <td class="py-2 text-left">14. PFT</td>
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
@@ -213,13 +213,430 @@
         <td class="py-2 text-center" style="width: 200px; background-color: #42424a !important;">Date Taken</td>
         <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Remarks</td>
       </tr>
-      {% for x in profile.get_ape %}
+      {% for x in profile.get_pft %}
       <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.purpose %}{{ x.purpose }}{% endif %}</td>
         <td class="py-2 text-center font-weight-bold">{% if x.date %}{{ x.date|date:"d F Y" }}{% endif %}</td>
-        <td class="py-2 text-center font-weight-bold">{% if x.profile %}{{ x.profile }}{% endif %}</td>
-        <td class="py-2 text-center font-weight-bold">{% if x.profile %}{{ x.profile }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.remarks %}{{ x.remarks }}{% endif %}</td>
       </tr>
       {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left">15. ASSIGNMENT</td>
+      </tr>
+      <tr class="">
+        <td class="py-1 text-left px-5">A. Duty Assignment</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Designation</td>
+        <td class="py-2 text-center" style="width: 320px; background-color: #42424a !important;">Unit</td>
+        <td class="py-2 text-center" style="width: 200px; background-color: #42424a !important;">Date Start</td>
+      </tr>
+      {% for x in profile.get_duty_assignment %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.designation %}{{ x.designation }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.unit %}{{ x.unit }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_start %}{{ x.date_start|date:"d F Y" }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-1 text-left px-5">B. Additional/Collateral Duties</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Designation</td>
+        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Unit</td>
+        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Start</td>
+        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date End</td>
+      </tr>
+      {% for x in profile.get_additional_duty %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.designation %}{{ x.designation }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.unit %}{{ x.unit }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_start %}{{ x.date_start|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_end %}{{ x.date_end|date:"d F Y" }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-1 text-left px-5">C. Special Duties</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Designation</td>
+        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Unit</td>
+        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Start</td>
+        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date End</td>
+      </tr>
+      {% for x in profile.get_special_duty %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.designation %}{{ x.designation }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.unit %}{{ x.unit }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_start %}{{ x.date_start|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_end %}{{ x.date_end|date:"d F Y" }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-1 text-left px-5">D. Previous Assignment/s</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Designation</td>
+        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Unit</td>
+        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Start</td>
+        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date End</td>
+      </tr>
+      {% for x in profile.get_previous_assignments %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.designation %}{{ x.designation }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.unit %}{{ x.unit }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_start %}{{ x.date_start|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_end %}{{ x.date_end|date:"d F Y" }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left">16. CIVILIAN SCHOOLING</td>
+      </tr>
+      <tr class="">
+        <td class="py-1 text-left px-5">A. Educational Attainment</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Course Taken</td>
+        <td class="py-2 text-center" style="width: 300px; background-color: #42424a !important;">Name of School</td>
+        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Completed</td>
+        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Rating</td>
+        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Ranking</td>
+      </tr>
+      {% for x in profile.get_civilian_education %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.course %}{{ x.course }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.school_name %}{{ x.school_name }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_completed %}{{ x.date_completed|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.rating %}{{ x.rating }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.ranking %}{{ x.ranking }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-1 text-left px-5">B. Other Trainings/Seminars</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Course Taken</td>
+        <td class="py-2 text-center" style="width: 300px; background-color: #42424a !important;">Name of School</td>
+        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Completed</td>
+        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Rating</td>
+        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Ranking</td>
+      </tr>
+      {% for x in profile.get_civilian_training %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.course %}{{ x.course }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.school_name %}{{ x.school_name }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_completed %}{{ x.date_completed|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.rating %}{{ x.rating }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.ranking %}{{ x.ranking }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left">17. MILITARY SCHOOLING</td>
+      </tr>
+      <tr class="">
+        <td class="py-1 text-left px-5">A. Career Course (PME)</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Course Taken</td>
+        <td class="py-2 text-center" style="width: 300px; background-color: #42424a !important;">Name of School</td>
+        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Completed</td>
+        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Rating</td>
+        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Ranking</td>
+      </tr>
+      {% for x in profile.get_career_course %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.course %}{{ x.course }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.school_name %}{{ x.school_name }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_completed %}{{ x.date_completed|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold"></td>
+        <td class="py-2 text-center font-weight-bold"></td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-1 text-left px-5 ">B. Non Career Courses/Seminars</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Course Taken</td>
+        <td class="py-2 text-center" style="width: 300px; background-color: #42424a !important;">Name of School</td>
+        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Completed</td>
+      </tr>
+      {% for x in profile.get_noncareer_course %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.course %}{{ x.course }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.school_name %}{{ x.school_name }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_completed %}{{ x.date_completed|date:"d F Y" }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left">18. AWARDS/DECORATIONS/COMMENDATIONS</td>
+      </tr>
+      <tr class="">
+        <td class="py-1 text-left px-5">A. Awards and Decoration</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date Received</td>
+        <td class="py-2 text-center" style="width: 220px; background-color: #42424a !important;">Type of Award</td>
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Achievement</td>
+        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Authority/Awarding Person</td>
+      </tr>
+      {% for x in profile.get_awards %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.date_received %}{{ x.date_received|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.type %}{{ x.type }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.achievement %}{{ x.achievement }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.authority %}{{ x.authority }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-1 text-left px-5">B. Commendation/Appreciation/Plaques/Merits</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date Received</td>
+        <td class="py-2 text-center" style="width: 220px; background-color: #42424a !important;">Type of Award</td>
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Achievement</td>
+        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Authority/Awarding Person</td>
+      </tr>
+      {% for x in profile.get_military_awards %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.date_received %}{{ x.date_received|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.type %}{{ x.type }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.achievement %}{{ x.achievement }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.authority %}{{ x.authority }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-1 text-left px-5">C. Commendation/Appreciation/Plaques/Merits (CIVILIAN)</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date Received</td>
+        <td class="py-2 text-center" style="width: 220px; background-color: #42424a !important;">Type of Award</td>
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Achievement</td>
+        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Authority/Awarding Person</td>
+      </tr>
+      {% for x in profile.get_civilian_awards %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.date_received %}{{ x.date_received|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.type %}{{ x.type }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.achievement %}{{ x.achievement }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.authority %}{{ x.authority }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left">19. STATEMENT OF SERVICE</td>
+      </tr>
+      <tr class="">
+        <td class="py-1 text-left px-5">A. Military Service</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: 200px; background-color: #42424a !important;">Category</td>
+        <td class="py-2 text-center" style="width: 150px; background-color: #42424a !important;">Rank</td>
+        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Authority</td>
+        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date Start</td>
+        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date End</td>
+      </tr>
+      {% for x in profile.get_statement_of_service %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.category %}{{ x.category }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.rank %}{{ x.rank }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.authority %}{{ x.authority }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_start %}{{ x.date_start|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_end %}{{ x.date_end|date:"d F Y" }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-1 text-left px-5">B. Promotion</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: 200px; background-color: #42424a !important;">Category</td>
+        <td class="py-2 text-center" style="width: 150px; background-color: #42424a !important;">Rank</td>
+        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Authority</td>
+        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date Start</td>
+        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date End</td>
+      </tr>
+      {% for x in profile.get_statement_of_service %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.category %}{{ x.category }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.rank %}{{ x.rank }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.authority %}{{ x.authority }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_start %}{{ x.date_start|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.date_end %}{{ x.date_end|date:"d F Y" }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-1 text-left px-5">C. Disciplinary Sanction</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date of Punishment</td>
+        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Type of Punishment</td>
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Remarks</td>
+      </tr>
+    </table>
+
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left">20. DEPENDENTS/BENEFICIARY</td>
+      </tr>
+    </table>
+    <table class="custom-table w-100 text-center f-arial mb-0">
+      <tr class="text-white" style="">
+        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Relationship</td>
+        <td class="py-2 text-center" style="width: 200px; background-color: #42424a !important;">Name</td>
+        <td class="py-2 text-center" style="width: 140px; background-color: #42424a !important;">Contact Number</td>
+        <td class="py-2 text-center" style="width: 140px; background-color: #42424a !important;">Date of Birth</td>
+        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Present Address</td>
+        <td class="py-2 text-center" style="width: 140px; background-color: #42424a !important;">Bank Acct (LBP)</td>
+      </tr>
+      {% for x in profile.get_dependents %}
+      <tr class="">
+        <td class="py-2 text-center font-weight-bold">{% if x.relationship %}{{ x.relationship }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.name %}{{ x.name }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.contact_number %}{{ x.contact_number }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.dob %}{{ x.dob|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.address %}{{ x.address }}{% if x.barangay %}, {{ x.barangay }}{% endif %}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold">{% if x.landbank %}{{ x.landbank }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left" style="width: 320px;">21. MARITAL STATUS</td>
+        <td class="py-2 text-left font-weight-bold" style="width: auto;">{% if profile.marital_status %}{{ profile.marital_status }}{% endif %}</td>
+        <td class="py-2 text-center font-weight-bold" style="width: 150px;"></td>
+        <td class="py-2 text-center font-weight-bold" style="width: 130px;"></td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left">22. SPOUSE DETAILS</td>
+        <td class="py-2 text-left font-weight-bold" colspan="3"></td>
+      </tr>
+      {% if profile.get_spouse %}
+      {% for x in profile.get_spouse %}
+      <tr class="">
+        <td class="py-2 text-left px-5">Name</td>
+        <td class="py-2 text-left font-weight-bold">{% if x.name %}{{ x.name }}{% endif %}</td>
+        <td class="py-2 text-left">Contact Number</td>
+        <td class="py-2 text-left font-weight-bold">{% if x.contact_number %}{{ x.contact_number }}{% endif %}</td>
+        <td class="py-2 text-left"></td>
+        <td class="py-2 text-left font-weight-bold"></td>
+      </tr>
+        <tr class="">
+        <td class="py-2 text-left px-5">Date of Birth</td>
+        <td class="py-2 text-left font-weight-bold">{% if x.dob %}{{ x.dob|date:"d F Y" }}{% endif %}</td>
+        <td class="py-2 text-left">Place of Birth</td>
+        <td class="py-2 text-left font-weight-bold">{% if x.pob_address %}{{ x.pob_address }}{% endif %}{% if x.pob_barangay %}, {{ x.pob_barangay }}{% endif %}{% if x.pob_municipality %}, {{ x.pob_municipality }}{% endif %}{% if x.pob_province %}, {{ x.pob_province }}{% endif %}</td>
+        <td class="py-2 text-left"></td>
+        <td class="py-2 text-left font-weight-bold"></td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left px-5">Occupation</td>
+        <td class="py-2 text-left font-weight-bold">{% if x.occupation %}{{ x.occupation }}{% endif %}</td>
+        <td class="py-2 text-left">Occupation Address</td>
+        <td class="py-2 text-left font-weight-bold">{% if x.work_address %}{{ x.work_address }}{% endif %}{% if x.work_barangay %}, {{ x.work_barangay }}{% endif %}{% if x.work_municipality %}, {{ x.work_municipality }}{% endif %}{% if x.work_province %}, {{ x.work_province }}{% endif %}</td>
+        <td class="py-2 text-left"></td>
+        <td class="py-2 text-left font-weight-bold"></td>
+      </tr>
+      {% endfor %}
+      {% endif %}
+    </table>
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left">23. PERSON TO CONTACT / NEXT OF KIN</td>
+        <td class="py-2 text-left font-weight-bold" colspan="3"></td>
+      </tr>
+      {% if profile.get_next_of_kin %}
+      {% for x in profile.get_next_of_kin %}
+      <tr class="">
+        <td class="py-2 text-left px-5">Name</td>
+        <td class="py-2 text-left font-weight-bold">{% if x.name %}{{ x.name }}{% endif %}</td>
+      </tr>
+        <tr class="">
+        <td class="py-2 text-left px-5">Relationship</td>
+        <td class="py-2 text-left font-weight-bold">{% if x.relationship %}{{ x.relationship }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left px-5">Contact Number</td>
+        <td class="py-2 text-left font-weight-bold">{% if x.number %}{{ x.number }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left px-5">Email Address</td>
+        <td class="py-2 text-left font-weight-bold">{% if x.email %}{{ x.email }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-2 text-left px-5">Address</td>
+        <td class="py-2 text-left font-weight-bold">{% if x.address %}{{ x.address }}{% endif %}{% if x.barangay %}, {{ x.barangay }}{% endif %}{% if x.municipality %}, {{ x.municipality }}{% endif %}{% if x.province %}, {{ x.province }}{% endif %}</td>
+      </tr>
+      
+      {% endfor %}
+      {% endif %}
     </table>
   </div>
 

@@ -30,6 +30,10 @@ from xhtml2pdf import pisa
 from weasyprint import HTML
 import tempfile
 from io import BytesIO
+import io
+import re
+import barcode
+from barcode.writer import SVGWriter
 
 logger = logging.getLogger(__name__)
 
@@ -2094,12 +2098,54 @@ def generate_soi(request, uuid):
   template = 'pages/soi.html'
   user = get_object_or_404(User, profile__uuid=uuid)
   profile = Profile.objects.get(user=int(user.id))
+
+  # Generate barcode from AFPSN or UUID
+  barcode_svg = None
+  try:
+    barcode_value = str(profile.afpsn).strip() if profile.afpsn else str(profile.uuid)
+    code128_cls = barcode.get_barcode_class('code128')
+    barcode_io = io.BytesIO()
+    writer = SVGWriter()
+    code128_instance = code128_cls(barcode_value, writer=writer)
+    code128_instance.write(barcode_io, options={'write_text': True, 'module_height': 8, 'font_size': 5, 'quiet_zone': 2})
+    raw_svg = barcode_io.getvalue().decode('utf-8')
+    # Strip XML declaration and DOCTYPE, keep only the <svg>...</svg> block
+    barcode_svg = re.sub(r'<\?xml[^>]+\?>', '', raw_svg)
+    barcode_svg = re.sub(r'<!DOCTYPE[^>]+>', '', barcode_svg).strip()
+  except Exception:
+    barcode_svg = None
+
+  # Determine watermark image and header color based on BOS
+  watermark_url = None
+  header_color = '#42424a'
+  bos_color_map = {
+    'PA': '#186301',
+    'PAF': "#3479F8",
+    'PN': '#003153',
+    'PN(M)': '#003153',
+  }
+  bos_watermark_map = {
+    'PA': 'army.png',
+    'PAF': 'paf.png',
+    'PN': 'navy.png',
+    'PN(M)': 'navy.png',
+    'TAS': 'default-logo.png',
+  }
+  if profile.bos:
+    bos_value = profile.bos.bos.upper().strip()
+    watermark_filename = bos_watermark_map.get(bos_value, 'default-logo.png')
+    watermark_url = request.build_absolute_uri(settings.MEDIA_URL + 'logo/' + watermark_filename)
+    header_color = bos_color_map.get(bos_value, '#42424a')
+
   context = {
     'user' : user,
     'profile' : profile,
     'segment' : 'SOI',
     'options': get_settings(),
     'request': request,
+    'barcode_svg': barcode_svg,
+    'watermark_url': watermark_url,
+    'header_color': header_color,
   }
   
   html_string = render_to_string(template, context, request=request)

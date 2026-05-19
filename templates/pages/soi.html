@@ -10,14 +10,166 @@
       size: A4 landscape;
       margin-top: 0.5in;
       margin-right: 0.5in;
-      margin-bottom: 0.5in;
+      margin-bottom: 1in;
       margin-left: 0.5in;
       font-family: 'Arial Narrow', Arial, sans-serif !important;
 
-      @bottom-center {
-        content: counter(page) " of " counter(pages);
-        margin-bottom: 65px;
+      @bottom-left {
+        content: none;
       }
+
+      @bottom-center {
+        content: element(soi-footer-center);
+        vertical-align: top;
+        width: 100%;
+      }
+
+      @bottom-right {
+        content: none;
+      }
+
+      @top-center {
+        content: element(soi-header-center);
+        vertical-align: middle;
+        width: 100%;
+      }
+
+      @left-top {
+        content: element(soi-border-left);
+        vertical-align: top;
+        overflow: hidden;
+      }
+
+      @right-top {
+        content: element(soi-border-right);
+        vertical-align: top;
+        overflow: hidden;
+      }
+    }
+    @page :first {
+      @top-center {
+        content: element(soi-header-border-only);
+        vertical-align: middle;
+        width: 100%;
+      }
+    }
+    /* Running footer elements — removed from normal flow by WeasyPrint */
+    .soi-footer-left {
+      position: running(soi-footer-left);
+      font-size: 7.5pt;
+      font-family: 'Arial Narrow', Arial, sans-serif;
+      line-height: 1.5;
+    }
+    .soi-footer-left .page-num::after {
+      content: counter(page);
+    }
+    .soi-footer-left .page-total::after {
+      content: counter(pages);
+    }
+    .soi-footer-center {
+      position: running(soi-footer-center);
+      font-size: 9pt;
+      font-weight: bold;
+      font-family: 'Arial Narrow', Arial, sans-serif;
+      letter-spacing: 2px;
+      width: 100%;
+      border-top: 3px solid black;
+      padding-top: 3pt;
+    }
+    .soi-footer-center .fc-top {
+      text-align: center;
+      width: 100%;
+    }
+    .soi-footer-center .fc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      width: 100%;
+      margin-top: 2pt;
+    }
+    .soi-footer-center .fc-left {
+      font-size: 7.5pt;
+      font-weight: normal;
+      letter-spacing: normal;
+      text-align: left;
+      line-height: 1.5;
+    }
+    .soi-footer-center .fc-right {
+      text-align: right;
+    }
+    .soi-footer-center .fc-right svg {
+      width: 150px;
+      height: 42px;
+    }
+    .soi-footer-center .fc-page-num::after {
+      content: counter(page);
+    }
+    .soi-footer-center .fc-page-total::after {
+      content: counter(pages);
+    }
+    .soi-footer-right {
+      position: running(soi-footer-right);
+      text-align: right;
+    }
+    .soi-footer-right svg {
+      width: 150px;
+      height: 42px;
+    }
+    .soi-header-center {
+      position: running(soi-header-center);
+      font-family: 'Arial Narrow', Arial, sans-serif;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .soi-header-center .vision-line {
+      font-size: 11pt;
+      font-style: italic;
+    }
+    .soi-header-center .confidential-line {
+      font-size: 9pt;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    .soi-header-center .ghq-line {
+      font-size: 7pt;
+      font-weight: bold;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      width: 100%;
+    }
+    .soi-header-border-only {
+      position: running(soi-header-border-only);
+      font-family: 'Arial Narrow', Arial, sans-serif;
+      font-size: 7pt;
+      font-weight: bold;
+      letter-spacing: 1px;
+      overflow: hidden;
+      width : 100%;
+    }
+    .soi-border-left {
+      position: running(soi-border-left);
+      font-family: 'Arial Narrow', Arial, sans-serif;
+      font-size: 6pt;
+      font-weight: bold;
+      letter-spacing: 1px;
+      writing-mode: vertical-lr;
+      transform: rotate(90deg);
+      white-space: nowrap;
+      overflow: visible;
+      text-align: center;
+    }
+    .soi-border-right {
+      position: running(soi-border-right);
+      font-family: 'Arial Narrow', Arial, sans-serif;
+      font-size: 6pt;
+      font-weight: bold;
+      letter-spacing: 1px;
+      writing-mode: vertical-lr;
+      transform: rotate(90deg);
+      white-space: nowrap;
+      overflow: visible;
+      text-align: center;
     }
     body{
       font-family: 'Arial Narrow', Arial, sans-serif !important;
@@ -73,10 +225,68 @@
     .f-arial{
       font-family: Arial !important;
     }
+    .bos-hdr td {
+      background-color: {{ header_color }} !important;
+      color: white !important;
+    }
+    /* Watermark — position: fixed repeats on every PDF page in WeasyPrint */
+    .watermark {
+      position: fixed;
+      top: 80mm;
+      left: 40mm;
+      width: 200mm;
+      height: 200mm;
+      opacity: 0.10;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    .watermark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
   </style>
   <link href="{% static 'assets/css/bootstrap.min.css' %}" rel="stylesheet">
 </head>
 <body>
+  <!-- Watermark — rendered on every page via position: fixed -->
+  {% if watermark_url %}
+  <div class="watermark">
+    <img src="{{ watermark_url }}" alt="Watermark">
+  </div>
+  {% endif %}
+
+  <!-- Running header/footer elements must be first so WeasyPrint stamps them on every page -->
+  <div class="soi-header-border-only">
+    <div style="position: relative; overflow: hidden; width: 100%;">
+      <div style="white-space: nowrap; overflow: hidden; text-align: center;">GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS</div>
+      <div style="position: absolute; top: 0; left: 50%; writing-mode: vertical-lr; transform: translateX(-50%) rotate(90deg); white-space: nowrap; overflow: hidden; height: 100%;">GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS</div>
+    </div>
+    <div style="text-align: center; font-size: 11pt; font-style: italic; font-weight: normal; letter-spacing: normal;">AFP Vision 2028: A World Class Armed Forces, Source of National Pride</div>
+  </div>
+  <div class="soi-border-left">ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES</div>
+  <div class="soi-border-right">ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES · ARMED FORCES OF THE PHILIPPINES</div>
+  <div class="soi-header-center">
+    <div class="ghq-line">GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS</div>
+    <div class="vision-line">AFP Vision 2028: A World Class Armed Forces, Source of National Pride</div>
+    <div class="confidential-line">C O N F I D E N T I A L</div>
+  </div>
+  <div class="soi-footer-center">
+    <div class="fc-top">
+      <div style="font-size: 7pt; letter-spacing: 1px; font-weight: bold; white-space: nowrap; overflow: hidden;">GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS · GENERAL HEADQUARTERS</div>
+      
+    </div>
+    <div class="fc-row">
+      <div class="fc-left ">Generate SOI<br>Page <span class="fc-page-num"></span> of <span class="fc-page-total"></span></div>
+      <div class=" text-center">
+      <span>C O N F I D E N T I A L</span><br>
+      <span style="font-size: 11pt; letter-spacing: 0.5px; font-weight: normal; font-family: 'Arial Narrow', Arial, sans-serif; font-style: italic;">AFP Core Values: Honor, Service, Patriotism</span>
+      </div>
+      
+      <div class="fc-right ">{% if barcode_svg %}{{ barcode_svg|safe }}{% endif %}</div>
+    </div>
+  </div>
+
   <!-- Report Header -->
   <div class="report-header d-flex justify-content-between f-arial">
     <div class="header-logo">
@@ -191,9 +401,9 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: 320px; background-color: #42424a !important;">Date Taken</td>
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Profile</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: 320px;">Date Taken</td>
+        <td class="py-2 text-center" style="width: auto;">Profile</td>
       </tr>
       {% for x in profile.get_ape %}
       <tr class="">
@@ -208,10 +418,10 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: 320px; background-color: #42424a !important;">Purpose</td>
-        <td class="py-2 text-center" style="width: 200px; background-color: #42424a !important;">Date Taken</td>
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Remarks</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: 320px;">Purpose</td>
+        <td class="py-2 text-center" style="width: 200px;">Date Taken</td>
+        <td class="py-2 text-center" style="width: auto;">Remarks</td>
       </tr>
       {% for x in profile.get_pft %}
       <tr class="">
@@ -231,10 +441,10 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Designation</td>
-        <td class="py-2 text-center" style="width: 320px; background-color: #42424a !important;">Unit</td>
-        <td class="py-2 text-center" style="width: 200px; background-color: #42424a !important;">Date Start</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: auto;">Designation</td>
+        <td class="py-2 text-center" style="width: 320px;">Unit</td>
+        <td class="py-2 text-center" style="width: 200px;">Date Start</td>
       </tr>
       {% for x in profile.get_duty_assignment %}
       <tr class="">
@@ -251,11 +461,11 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Designation</td>
-        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Unit</td>
-        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Start</td>
-        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date End</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: auto;">Designation</td>
+        <td class="py-2 text-center" style="width: 280px;">Unit</td>
+        <td class="py-2 text-center" style="width: 180px;">Date Start</td>
+        <td class="py-2 text-center" style="width: 180px;">Date End</td>
       </tr>
       {% for x in profile.get_additional_duty %}
       <tr class="">
@@ -273,11 +483,11 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Designation</td>
-        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Unit</td>
-        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Start</td>
-        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date End</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: auto;">Designation</td>
+        <td class="py-2 text-center" style="width: 280px;">Unit</td>
+        <td class="py-2 text-center" style="width: 180px;">Date Start</td>
+        <td class="py-2 text-center" style="width: 180px;">Date End</td>
       </tr>
       {% for x in profile.get_special_duty %}
       <tr class="">
@@ -295,11 +505,11 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Designation</td>
-        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Unit</td>
-        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Start</td>
-        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date End</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: auto;">Designation</td>
+        <td class="py-2 text-center" style="width: 280px;">Unit</td>
+        <td class="py-2 text-center" style="width: 180px;">Date Start</td>
+        <td class="py-2 text-center" style="width: 180px;">Date End</td>
       </tr>
       {% for x in profile.get_previous_assignments %}
       <tr class="">
@@ -320,12 +530,12 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Course Taken</td>
-        <td class="py-2 text-center" style="width: 300px; background-color: #42424a !important;">Name of School</td>
-        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Completed</td>
-        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Rating</td>
-        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Ranking</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: auto;">Course Taken</td>
+        <td class="py-2 text-center" style="width: 300px;">Name of School</td>
+        <td class="py-2 text-center" style="width: 180px;">Date Completed</td>
+        <td class="py-2 text-center" style="width: 120px;">Rating</td>
+        <td class="py-2 text-center" style="width: 120px;">Ranking</td>
       </tr>
       {% for x in profile.get_civilian_education %}
       <tr class="">
@@ -344,12 +554,12 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Course Taken</td>
-        <td class="py-2 text-center" style="width: 300px; background-color: #42424a !important;">Name of School</td>
-        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Completed</td>
-        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Rating</td>
-        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Ranking</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: auto;">Course Taken</td>
+        <td class="py-2 text-center" style="width: 300px;">Name of School</td>
+        <td class="py-2 text-center" style="width: 180px;">Date Completed</td>
+        <td class="py-2 text-center" style="width: 120px;">Rating</td>
+        <td class="py-2 text-center" style="width: 120px;">Ranking</td>
       </tr>
       {% for x in profile.get_civilian_training %}
       <tr class="">
@@ -371,12 +581,12 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Course Taken</td>
-        <td class="py-2 text-center" style="width: 300px; background-color: #42424a !important;">Name of School</td>
-        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Completed</td>
-        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Rating</td>
-        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Ranking</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: auto;">Course Taken</td>
+        <td class="py-2 text-center" style="width: 300px;">Name of School</td>
+        <td class="py-2 text-center" style="width: 180px;">Date Completed</td>
+        <td class="py-2 text-center" style="width: 120px;">Rating</td>
+        <td class="py-2 text-center" style="width: 120px;">Ranking</td>
       </tr>
       {% for x in profile.get_career_course %}
       <tr class="">
@@ -395,10 +605,10 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Course Taken</td>
-        <td class="py-2 text-center" style="width: 300px; background-color: #42424a !important;">Name of School</td>
-        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date Completed</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: auto;">Course Taken</td>
+        <td class="py-2 text-center" style="width: 300px;">Name of School</td>
+        <td class="py-2 text-center" style="width: 180px;">Date Completed</td>
       </tr>
       {% for x in profile.get_noncareer_course %}
       <tr class="">
@@ -418,11 +628,11 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date Received</td>
-        <td class="py-2 text-center" style="width: 220px; background-color: #42424a !important;">Type of Award</td>
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Achievement</td>
-        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Authority/Awarding Person</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: 160px;">Date Received</td>
+        <td class="py-2 text-center" style="width: 220px;">Type of Award</td>
+        <td class="py-2 text-center" style="width: auto;">Achievement</td>
+        <td class="py-2 text-center" style="width: 280px;">Authority/Awarding Person</td>
       </tr>
       {% for x in profile.get_awards %}
       <tr class="">
@@ -440,11 +650,11 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date Received</td>
-        <td class="py-2 text-center" style="width: 220px; background-color: #42424a !important;">Type of Award</td>
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Achievement</td>
-        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Authority/Awarding Person</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: 160px;">Date Received</td>
+        <td class="py-2 text-center" style="width: 220px;">Type of Award</td>
+        <td class="py-2 text-center" style="width: auto;">Achievement</td>
+        <td class="py-2 text-center" style="width: 280px;">Authority/Awarding Person</td>
       </tr>
       {% for x in profile.get_military_awards %}
       <tr class="">
@@ -462,11 +672,11 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date Received</td>
-        <td class="py-2 text-center" style="width: 220px; background-color: #42424a !important;">Type of Award</td>
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Achievement</td>
-        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Authority/Awarding Person</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: 160px;">Date Received</td>
+        <td class="py-2 text-center" style="width: 220px;">Type of Award</td>
+        <td class="py-2 text-center" style="width: auto;">Achievement</td>
+        <td class="py-2 text-center" style="width: 280px;">Authority/Awarding Person</td>
       </tr>
       {% for x in profile.get_civilian_awards %}
       <tr class="">
@@ -487,12 +697,12 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: 200px; background-color: #42424a !important;">Category</td>
-        <td class="py-2 text-center" style="width: 150px; background-color: #42424a !important;">Rank</td>
-        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Authority</td>
-        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date Start</td>
-        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date End</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: 200px;">Category</td>
+        <td class="py-2 text-center" style="width: 150px;">Rank</td>
+        <td class="py-2 text-center" style="width: 280px;">Authority</td>
+        <td class="py-2 text-center" style="width: 160px;">Date Start</td>
+        <td class="py-2 text-center" style="width: 160px;">Date End</td>
       </tr>
       {% for x in profile.get_statement_of_service %}
       <tr class="">
@@ -511,12 +721,12 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: 200px; background-color: #42424a !important;">Category</td>
-        <td class="py-2 text-center" style="width: 150px; background-color: #42424a !important;">Rank</td>
-        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Authority</td>
-        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date Start</td>
-        <td class="py-2 text-center" style="width: 160px; background-color: #42424a !important;">Date End</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: 200px;">Category</td>
+        <td class="py-2 text-center" style="width: 150px;">Rank</td>
+        <td class="py-2 text-center" style="width: 280px;">Authority</td>
+        <td class="py-2 text-center" style="width: 160px;">Date Start</td>
+        <td class="py-2 text-center" style="width: 160px;">Date End</td>
       </tr>
       {% for x in profile.get_statement_of_service %}
       <tr class="">
@@ -535,10 +745,10 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: 180px; background-color: #42424a !important;">Date of Punishment</td>
-        <td class="py-2 text-center" style="width: 280px; background-color: #42424a !important;">Type of Punishment</td>
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Remarks</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: 180px;">Date of Punishment</td>
+        <td class="py-2 text-center" style="width: 280px;">Type of Punishment</td>
+        <td class="py-2 text-center" style="width: auto;">Remarks</td>
       </tr>
     </table>
 
@@ -548,13 +758,13 @@
       </tr>
     </table>
     <table class="custom-table w-100 text-center f-arial mb-0">
-      <tr class="text-white" style="">
-        <td class="py-2 text-center" style="width: 120px; background-color: #42424a !important;">Relationship</td>
-        <td class="py-2 text-center" style="width: 200px; background-color: #42424a !important;">Name</td>
-        <td class="py-2 text-center" style="width: 140px; background-color: #42424a !important;">Contact Number</td>
-        <td class="py-2 text-center" style="width: 140px; background-color: #42424a !important;">Date of Birth</td>
-        <td class="py-2 text-center" style="width: auto; background-color: #42424a !important;">Present Address</td>
-        <td class="py-2 text-center" style="width: 140px; background-color: #42424a !important;">Bank Acct (LBP)</td>
+      <tr class="bos-hdr">
+        <td class="py-2 text-center" style="width: 120px;">Relationship</td>
+        <td class="py-2 text-center" style="width: 200px;">Name</td>
+        <td class="py-2 text-center" style="width: 140px;">Contact Number</td>
+        <td class="py-2 text-center" style="width: 140px;">Date of Birth</td>
+        <td class="py-2 text-center" style="width: auto;">Present Address</td>
+        <td class="py-2 text-center" style="width: 140px;">Bank Acct (LBP)</td>
       </tr>
       {% for x in profile.get_dependents %}
       <tr class="">
@@ -641,5 +851,6 @@
   </div>
 
   <h5 class="text-center font-weight-bold mb-1">SUMMARY OF INFORMATION {{ profile }}</h5>
+
 </body>
 </html>

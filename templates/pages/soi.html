@@ -393,9 +393,13 @@
       <tr class="">
         <td class="py-2 text-left">11. DATE OF COMPULSORY RETIREMENT</td>
         <td class="py-2 text-left font-weight-bold">{% if profile.doret %}{{ profile.doret|date:"d F Y" }}{% endif %}</td>
-        <td class="py-2 text-center">12. LENGTH OF SERVICE</td>
-        <td class="py-2 text-center font-weight-bold">{% if profile.length_service %}{{ profile.length_service }}{% endif %}</td>
+        <td class="py-2 text-left">12. LENGTH OF SERVICE</td>
+        <td class="py-2 text-left font-weight-bold">{% if profile.length_service %}{{ profile.length_service }}{% endif %}</td>
       </tr>
+    </table>
+  </div>
+  <div class="d-row">
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
       <tr class="">
         <td class="py-2 text-left" colspan="4">13. APE</td>
       </tr>
@@ -412,6 +416,8 @@
       </tr>
       {% endfor %}
     </table>
+  </div>
+  <div class="d-row">
     <table class="table table-borderless w-100 text-center f-arial mb-0">
       <tr class="">
         <td class="py-2 text-left">14. PFT</td>
@@ -431,7 +437,8 @@
       </tr>
       {% endfor %}
     </table>
-
+  </div>
+  <div class="d-row">
     <table class="table table-borderless w-100 text-center f-arial mb-0">
       <tr class="">
         <td class="py-2 text-left">15. ASSIGNMENT</td>
@@ -520,7 +527,8 @@
       </tr>
       {% endfor %}
     </table>
-
+  </div>
+  <div class="d-row">
     <table class="table table-borderless w-100 text-center f-arial mb-0">
       <tr class="">
         <td class="py-2 text-left">16. CIVILIAN SCHOOLING</td>
@@ -571,7 +579,8 @@
       </tr>
       {% endfor %}
     </table>
-
+  </div>
+  <div class="d-row">
     <table class="table table-borderless w-100 text-center f-arial mb-0">
       <tr class="">
         <td class="py-2 text-left">17. MILITARY SCHOOLING</td>
@@ -618,7 +627,8 @@
       </tr>
       {% endfor %}
     </table>
-
+  </div>
+  <div class="d-row">
     <table class="table table-borderless w-100 text-center f-arial mb-0">
       <tr class="">
         <td class="py-2 text-left">18. AWARDS/DECORATIONS/COMMENDATIONS</td>
@@ -687,7 +697,8 @@
       </tr>
       {% endfor %}
     </table>
-
+  </div>
+  <div class="d-row">
     <table class="table table-borderless w-100 text-center f-arial mb-0">
       <tr class="">
         <td class="py-2 text-left">19. STATEMENT OF SERVICE</td>
@@ -751,7 +762,8 @@
         <td class="py-2 text-center" style="width: auto;">Remarks</td>
       </tr>
     </table>
-
+  </div>
+  <div class="d-row">
     <table class="table table-borderless w-100 text-center f-arial mb-0">
       <tr class="">
         <td class="py-2 text-left">20. DEPENDENTS/BENEFICIARY</td>
@@ -777,80 +789,283 @@
       </tr>
       {% endfor %}
     </table>
+  </div>
+  <div class="d-row">
     <table class="table table-borderless w-100 text-center f-arial mb-0">
       <tr class="">
-        <td class="py-2 text-left" style="width: 320px;">21. MARITAL STATUS</td>
+        <td class="py-2 text-left" style="width: 195px;">21. MARITAL STATUS</td>
         <td class="py-2 text-left font-weight-bold" style="width: auto;">{% if profile.marital_status %}{{ profile.marital_status }}{% endif %}</td>
-        <td class="py-2 text-center font-weight-bold" style="width: 150px;"></td>
-        <td class="py-2 text-center font-weight-bold" style="width: 130px;"></td>
       </tr>
+    </table>
+  </div>
+  <div class="d-row">
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
       <tr class="">
-        <td class="py-2 text-left">22. SPOUSE DETAILS</td>
-        <td class="py-2 text-left font-weight-bold" colspan="3"></td>
+        <td class="py-2 text-left" colspan="4">22. SPOUSE DETAILS</td>
       </tr>
       {% if profile.get_spouse %}
       {% for x in profile.get_spouse %}
       <tr class="">
-        <td class="py-2 text-left px-5">Name</td>
-        <td class="py-2 text-left font-weight-bold">{% if x.name %}{{ x.name }}{% endif %}</td>
-        <td class="py-2 text-left">Contact Number</td>
-        <td class="py-2 text-left font-weight-bold">{% if x.contact_number %}{{ x.contact_number }}{% endif %}</td>
-        <td class="py-2 text-left"></td>
-        <td class="py-2 text-left font-weight-bold"></td>
-      </tr>
-        <tr class="">
-        <td class="py-2 text-left px-5">Date of Birth</td>
-        <td class="py-2 text-left font-weight-bold">{% if x.dob %}{{ x.dob|date:"d F Y" }}{% endif %}</td>
-        <td class="py-2 text-left">Place of Birth</td>
-        <td class="py-2 text-left font-weight-bold">{% if x.pob_address %}{{ x.pob_address }}{% endif %}{% if x.pob_barangay %}, {{ x.pob_barangay }}{% endif %}{% if x.pob_municipality %}, {{ x.pob_municipality }}{% endif %}{% if x.pob_province %}, {{ x.pob_province }}{% endif %}</td>
-        <td class="py-2 text-left"></td>
-        <td class="py-2 text-left font-weight-bold"></td>
+        <td class="py-1 px-5 text-left" style="width: 150px;">Name</td>
+        <td class="py-1 text-left font-weight-bold">{% if x.name %}{{ x.name }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 150px; white-space: nowrap;">Contact Number</td>
+        <td class="py-1 py-1 text-left font-weight-bold">{% if x.contact_number %}{{ x.contact_number }}{% endif %}</td>
       </tr>
       <tr class="">
-        <td class="py-2 text-left px-5">Occupation</td>
-        <td class="py-2 text-left font-weight-bold">{% if x.occupation %}{{ x.occupation }}{% endif %}</td>
-        <td class="py-2 text-left">Occupation Address</td>
-        <td class="py-2 text-left font-weight-bold">{% if x.work_address %}{{ x.work_address }}{% endif %}{% if x.work_barangay %}, {{ x.work_barangay }}{% endif %}{% if x.work_municipality %}, {{ x.work_municipality }}{% endif %}{% if x.work_province %}, {{ x.work_province }}{% endif %}</td>
-        <td class="py-2 text-left"></td>
-        <td class="py-2 text-left font-weight-bold"></td>
-      </tr>
-      {% endfor %}
-      {% endif %}
-    </table>
-    <table class="table table-borderless w-100 text-center f-arial mb-0">
-      <tr class="">
-        <td class="py-2 text-left">23. PERSON TO CONTACT / NEXT OF KIN</td>
-        <td class="py-2 text-left font-weight-bold" colspan="3"></td>
-      </tr>
-      {% if profile.get_next_of_kin %}
-      {% for x in profile.get_next_of_kin %}
-      <tr class="">
-        <td class="py-2 text-left px-5">Name</td>
-        <td class="py-2 text-left font-weight-bold">{% if x.name %}{{ x.name }}{% endif %}</td>
-      </tr>
-        <tr class="">
-        <td class="py-2 text-left px-5">Relationship</td>
-        <td class="py-2 text-left font-weight-bold">{% if x.relationship %}{{ x.relationship }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 150px; white-space: nowrap;">Date of Birth</td>
+        <td class="py-1 text-left font-weight-bold">{% if x.dob %}{{ x.dob|date:"d F Y" }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 150px; white-space: nowrap;">Place of Birth</td>
+        <td class="py-1 text-left font-weight-bold">{% if x.pob_address %}{{ x.pob_address }}{% endif %}{% if x.pob_barangay %}, {{ x.pob_barangay }}{% endif %}{% if x.pob_municipality %}, {{ x.pob_municipality }}{% endif %}{% if x.pob_province %}, {{ x.pob_province }}{% endif %}</td>
       </tr>
       <tr class="">
-        <td class="py-2 text-left px-5">Contact Number</td>
-        <td class="py-2 text-left font-weight-bold">{% if x.number %}{{ x.number }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 150px; white-space: nowrap;">Occupation</td>
+        <td class="py-1 text-left font-weight-bold">{% if x.occupation %}{{ x.occupation }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 150px; white-space: nowrap;">Occupation Address</td>
+        <td class="py-1 text-left font-weight-bold">{% if x.work_address %}{{ x.work_address }}{% endif %}{% if x.work_barangay %}, {{ x.work_barangay }}{% endif %}{% if x.work_municipality %}, {{ x.work_municipality }}{% endif %}{% if x.work_province %}, {{ x.work_province }}{% endif %}</td>
       </tr>
-      <tr class="">
-        <td class="py-2 text-left px-5">Email Address</td>
-        <td class="py-2 text-left font-weight-bold">{% if x.email %}{{ x.email }}{% endif %}</td>
-      </tr>
-      <tr class="">
-        <td class="py-2 text-left px-5">Address</td>
-        <td class="py-2 text-left font-weight-bold">{% if x.address %}{{ x.address }}{% endif %}{% if x.barangay %}, {{ x.barangay }}{% endif %}{% if x.municipality %}, {{ x.municipality }}{% endif %}{% if x.province %}, {{ x.province }}{% endif %}</td>
-      </tr>
-      
       {% endfor %}
       {% endif %}
     </table>
   </div>
+  <div class="d-row">
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left" colspan="4">23. PERSON TO CONTACT / NEXT OF KIN</td>
+      </tr>
+      {% if profile.get_next_of_kin %}
+      {% for x in profile.get_next_of_kin %}
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 150px;">Name</td>
+        <td class="py-1 text-left font-weight-bold">{% if x.name %}{{ x.name }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 150px;">Relationship</td>
+        <td class="py-1 text-left font-weight-bold">{% if x.relationship %}{{ x.relationship }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 150px; white-space: nowrap;">Contact Number</td>
+        <td class="py-1 text-left font-weight-bold">{% if x.number %}{{ x.number }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 150px; white-space: nowrap;">Email Address</td>
+        <td class="py-1 text-left font-weight-bold">{% if x.email %}{{ x.email }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 150px;">Address</td>
+        <td class="py-1 text-left font-weight-bold" colspan="3">{% if x.address %}{{ x.address }}{% endif %}{% if x.barangay %}, {{ x.barangay }}{% endif %}{% if x.municipality %}, {{ x.municipality }}{% endif %}{% if x.province %}, {{ x.province }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+      {% endif %}
+    </table>
+  </div>
+  <div class="d-row">
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left" colspan="6">24. PERSONAL DETAILS / CHARACTERISTICS</td>
+      </tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 100px;">Sex</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.sex %}{{ profile.sex }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;">Religion</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.religion %}{{ profile.religion }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+      </tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 100px;">Build</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.build %}{{ profile.build }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;">Blood Type</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.blood_type %}{{ profile.blood_type }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+      </tr>
+      <tr style="height: 4px;"><td colspan="6"></td></tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 100px;">Color of Hair</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.hair_color %}{{ profile.hair_color }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;">Color of Eye</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.blood_type %}{{ profile.blood_type }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+      </tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 100px;">Complexion</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.complexion %}{{ profile.complexion }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px; white-space: nowrap;">Distinguishing Marks/Features</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.distinguishing_marks %}{{ profile.distinguishing_marks }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+      </tr>
+      <tr style="height: 4px;"><td colspan="6"></td></tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 100px;">Height</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.height %}{{ profile.height }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;">Weight</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.weight %}{{ profile.weight }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+      </tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 100px;">BMI</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.bmi %}{{ profile.bmi }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;">Dominant Hand</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.dominant_hand %}{{ profile.dominant_hand }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+      </tr>
+      <tr style="height: 4px;"><td colspan="6"></td></tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 100px;">Head Gear</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.head_gear %}{{ profile.head_gear }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;">Shoe Size</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.shoe_size %}{{ profile.shoe_size }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+      </tr>
+      <tr style="height: 4px;"><td colspan="6"></td></tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 100px;">Athletic Uniform</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.athletic_uniform %}{{ profile.athletic_uniform }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.shoe_size %}{{ profile.shoe_size }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+      </tr>
+      <tr style="height: 4px;"><td colspan="6"></td></tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 100px;">BDU</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.athletic_uniform %}{{ profile.athletic_uniform }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+      </tr>
+      <tr style="height: 4px;"><td colspan="6"></td></tr>
 
-  <h5 class="text-center font-weight-bold mb-1">SUMMARY OF INFORMATION {{ profile }}</h5>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 100px;">Philhealth Nr</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.philhealth_nr %}{{ profile.philhealth_nr }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+      </tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 100px; white-space: nowrap;">Tax Identification Nr</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">{% if profile.tax_identification_nr %}{{ profile.tax_identification_nr }}{% endif %}</td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+        <td class="py-1 px-5 text-left" style="width: 100px;"></td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;"></td>
+      </tr>
+    </table>
+  </div>
+  <div class="d-row">
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left" colspan="6">25. TERMS OF REFERENCES</td>
+      </tr>
+      <tr class="">
+        <td class="py-1 text-left" colspan="12" style="text-align: justify">I HEREBY CERTIFY that all entries in this document are true and correct according to my personal knowledge and that failure on my part to report any discrepancy or false entries contained herein be considered as a deliberate omission or falsification and shall be ground for filing criminal, Courts-Martial as well as other administrative charges against me.
+        <br> 
+        <br>  
+        FURTHER, I HEREBY CONSENT in the collection, use, and processing of my personal information by the Armed Forces of the Philippin. I understand that my consent does not preclude the existence of other criteria for lawful processing of personal data, and does not waive any of my rights under the Data Privacy Act of 2012 and other applicable laws.</td>
+      </tr>
+    </table>
+  </div>
+  <div class="d-row">
+    <table class="w-100 f-arial mb-0" style="border-collapse: collapse;">
+      <tr>
+        <td style="width: 50%; padding: 8pt; text-align: center; vertical-align: middle;">
+          <div style="font-size: 8pt; font-weight: bold; letter-spacing: 1px; margin-bottom: 6pt;"></div>
+          {% if profile.picture %}
+          <img src="{{ profile.picture.url }}" alt="2x2 Picture" style="width: 180pt; height: 180pt; object-fit: cover; border: 1px solid black; position: relative; z-index: 10000;">
+          {% else %}
+          <div style="width: 180pt; height: 180pt; border: 1px solid black; margin: auto;"></div>
+          {% endif %}
+        </td>
+        <td style="width: 50%; padding: 8pt; vertical-align: top;">
+          <div style="font-size: 8pt; font-weight: bold; letter-spacing: 1px; text-align: center; margin-bottom: 6pt;"></div>
+          <div style="display: flex; justify-content: space-around; align-items: flex-start;">
+            <div style="text-align: center;">
+              <div style="font-size: 9pt; font-weight: bold; margin-bottom: 4pt;">LEFT THUMB</div>
+              <div style="width: 120pt; height: 155pt; border: 1px solid black; margin: auto;"></div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 9pt; font-weight: bold; margin-bottom: 4pt;">RIGHT THUMB</div>
+              <div style="width: 120pt; height: 155pt; border: 1px solid black; margin: auto;"></div>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="d-row">
+    <table class="w-100 f-arial mb-0" style="border-collapse: collapse;">
+      <tr>
+        <td style="width: 65%;"></td>
+        <td style="width: 35%; padding: 4pt 8pt 0 8pt; text-align: center; border-bottom: 1px solid black;">
+          <div style="height: 24pt; font-size: 8pt;">{% if profile.signature %}{{ profile.signature }}{% endif %}</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="width: 65%;"></td>
+        <td style="width: 35%; padding: 2pt 8pt 4pt 8pt; text-align: center; font-weight: bold; font-size: 9pt; letter-spacing: 0.5px; white-space: nowrap;">
+          FULL NAME &amp; SIGNATURE OF MILITARY PERSONNEL
+        </td>
+      </tr>
+    </table>
+  </div>
+  <div class="d-row">
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr>
+        <td class="py-1 text-left" colspan="12" style="text-align: justify">
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 0;">
+            <tr>
+              <td style="white-space: nowrap; padding: 0; vertical-align: bottom; font-family: Arial, sans-serif;">I HEREBY CERTIFY that this is an official output of the&nbsp;</td>
+              <td style="border-bottom: 1px solid black; padding: 0; vertical-align: bottom; width: 100%;">&nbsp;</td>
+            </tr>
+          </table>
+          <div style="margin-top: 6pt; border-bottom: 1px solid black; width: 100%;">&nbsp;</div>
+          <div style="margin-top: 6pt; border-bottom: 1px solid black; width: 100%;">&nbsp;</div>
+          <div style="margin-top: 6pt; border-bottom: 1px solid black; width: 50%;">&nbsp;</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+  <div class="d-row">
+    <table class="w-100 f-arial mb-0" style="border-collapse: collapse;">
+      <tr>
+        <td style="width: 65%;"></td>
+        <td style="width: 35%; padding: 4pt 8pt 0 8pt; text-align: center; border-bottom: 1px solid black;">
+          <div style="height: 24pt; font-size: 8pt;">{% if profile.authorized_signature %}{{ profile.authorized_signature }}{% endif %}</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="width: 65%;"></td>
+        <td style="width: 35%; padding: 2pt 8pt 4pt 8pt; text-align: center; font-weight: bold; font-size: 9pt; letter-spacing: 0.5px; white-space: nowrap;">
+          FULL NAME &amp; SIGNATURE OF AUTHORIZED SIGNATORY
+        </td>
+      </tr>
+    </table>
+  </div>
+  <div class="d-row">
+    <table class="table table-borderless w-100 text-center f-arial mb-0">
+      <tr class="">
+        <td class="py-2 text-left" colspan="6"></td>
+      </tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 300px;">Purpose</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">: {% if profile.purpose %}{{ profile.purpose }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 300px;">Date &amp; Time Last updated</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">: {% if profile.last_updated %}{{ profile.last_updated }}{% endif %}</td>
+      </tr>
+      <tr class="">
+        <td class="py-1 px-5 text-left" style="width: 300px;">Last Updated By</td>
+        <td class="py-1 text-left font-weight-bold" style="width: 100px;">: {% if profile.last_updated_by %}{{ profile.last_updated_by }}{% endif %}</td>
+      </tr>
+    </table>
+  </div>
+  
 
 </body>
 </html>
